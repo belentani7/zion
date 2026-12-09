@@ -197,3 +197,11 @@ Thumbs.db
 # capturaba public/robots.txt y lo dejaba fuera del repositorio sin aviso.
 !public/robots.txt
 !public/**/*.txt
+
+# Generated OS metadata, Python bytecode and HTML reports
+._*
+__MACOSX/
+Desktop.ini
+desktop.ini
+*.pyo
+htmlcov/
