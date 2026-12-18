@@ -40,6 +40,15 @@ describe('App — arranque', () => {
     expect(skip).toHaveAttribute('href', '#main-content');
   });
 
+  it('exposes the original immersive universe without replacing workspace navigation', async () => {
+    await mountApp();
+    expect(screen.getByRole('link', { name: /OMEGA 3D/i })).toHaveAttribute(
+      'href',
+      '/assets/aistudio/omega-artist-original.html',
+    );
+    expect(screen.getByRole('button', { name: /Judas OMEGA/i })).toBeInTheDocument();
+  });
+
   it('mounts the default tab (Judas OMEGA) without a blank page', async () => {
     const { container } = await mountApp();
 

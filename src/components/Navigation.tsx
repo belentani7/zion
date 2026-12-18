@@ -26,6 +26,12 @@ export const Navigation: React.FC<NavProps> = ({
   onLangChange,
 }) => {
   const t = translations[lang];
+  const universeLabel: Record<Language, string> = {
+    es: 'OMEGA 3D — Abrir universo inmersivo original',
+    pt: 'OMEGA 3D — Abrir universo imersivo original',
+    en: 'OMEGA 3D — Open the original immersive universe',
+    ca: 'OMEGA 3D — Obre l’univers immersiu original',
+  };
 
   const tabs: { id: NavTabId; label: string; icon: React.ReactNode; accent?: 'omega' }[] = [
     { id: 'judas_omega', label: NAV_TAB_LABELS.judas_omega(t), icon: <Flame className="w-3.5 h-3.5" />, accent: 'omega' },
@@ -99,6 +105,14 @@ export const Navigation: React.FC<NavProps> = ({
               </button>
             );
           })}
+          <a
+            href="/assets/aistudio/omega-artist-original.html"
+            aria-label={universeLabel[lang]}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 border border-amber-400/40 text-amber-300 hover:bg-amber-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>OMEGA 3D</span>
+          </a>
         </nav>
 
         {/* Right side: Language Switcher (PT > ES > EN > CA) & Repo identifier */}
