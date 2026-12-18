@@ -19,7 +19,7 @@ import {
 } from './judasData';
 import {
   WEBGL_UNAVAILABLE_MESSAGE,
-  probeWebGL,
+  probeWebGLSupport,
   resolvePixelRatio,
   subscribeToVisibility,
 } from '../../lib/webgl';
@@ -438,9 +438,9 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
 
     // Capability probe lives in src/lib/webgl.ts so both Three.js canvases
     // share one definition of "no WebGL" and "software rasteriser".
-    const probe = probeWebGL(canvas);
-    if (!probe.supported) {
-      setWebglError(probe.reason ?? WEBGL_UNAVAILABLE_MESSAGE);
+    const probe = probeWebGLSupport();
+    if (!probe.supported || probe.version !== 2) {
+      setWebglError(probe.reason ?? 'Se necesita WebGL 2 para este motor. ' + WEBGL_UNAVAILABLE_MESSAGE);
       return;
     }
 
@@ -454,16 +454,17 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
     const maxDpr = Math.max(0.5, Math.min(dpr, 2));
     const minDpr = Math.min(maxDpr, 0.65);
     let effectiveDpr = maxDpr;
+    let lastQualityMode: QualityMode | null = null;
     let viewWidth = width;
     let viewHeight = height;
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !isSoftwareGl,
-      alpha: false,
-      powerPreference: 'high-performance',
-      preserveDrawingBuffer: true,
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({canvas, antialias: !isSoftwareGl, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false});
+    } catch {
+      setWebglError(WEBGL_UNAVAILABLE_MESSAGE);
+      return;
+    }
     renderer.setPixelRatio(effectiveDpr);
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 1);
@@ -1320,6 +1321,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
 
     let rafId = 0;
     let pollId = 0;
+    let pendingSync: WebGLSync | null = null;
     let disposed = false;
     let paused = typeof document !== 'undefined' && document.visibilityState === 'hidden';
     let previousFrame = 0;
@@ -1337,9 +1339,17 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
         }
       }
       previousFrame = now;
-      if (isSoftwareGl || paramsRef.current.qualityMode !== 'auto' || frameSamples < 90 || now - lastResolutionChange < 3500) return;
-      const next = frameAverage > 27 ? Math.max(minDpr, effectiveDpr * 0.85)
-        : frameAverage < 17.5 ? Math.min(maxDpr, effectiveDpr + 0.1) : effectiveDpr;
+      const mode = paramsRef.current.qualityMode;
+      const changed = mode !== lastQualityMode;
+      lastQualityMode = mode;
+      let next = effectiveDpr;
+      if (changed) {
+        next = isSoftwareGl || mode === 'eco' ? Math.min(maxDpr, 0.8) : mode === 'high' ? Math.min(maxDpr, 1.25) : mode === 'ultra' ? maxDpr : Math.min(maxDpr, 1.25);
+      } else if (!isSoftwareGl && mode === 'auto' && frameSamples >= 90 && now - lastResolutionChange >= 3500) {
+        next = frameAverage > 27 ? Math.max(minDpr, effectiveDpr * 0.85) : frameAverage < 17.5 ? Math.min(maxDpr, effectiveDpr + 0.1) : effectiveDpr;
+      }
+      if (bloomPass) bloomPass.enabled = !isSoftwareGl && mode !== 'eco';
+      if (cinematicPass) cinematicPass.enabled = !isSoftwareGl && mode !== 'eco';
       if (Math.abs(next - effectiveDpr) < 0.04) return;
       effectiveDpr = next;
       lastResolutionChange = now;
@@ -1351,7 +1361,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
     };
 
     const afterDraw = (cb: () => void) => {
-      if (disposed) return;
+      if (disposed || paused) return;
       if (!isSoftwareGl) {
         rafId = window.requestAnimationFrame(cb);
         return;
@@ -1360,15 +1370,17 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
       if (typeof gl2.fenceSync === 'function') {
         const sync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
         if (sync) {
+          pendingSync = sync;
           gl2.flush();
           const check = () => {
-            if (disposed) {
-              gl2.deleteSync(sync);
+            if (disposed || paused) {
+              if (pendingSync === sync) { gl2.deleteSync(sync); pendingSync = null; }
               return;
             }
             const status = gl2.clientWaitSync(sync, 0, 0);
-            if (status === gl2.ALREADY_SIGNALED || status === gl2.CONDITION_SATISFIED) {
+            if (status === gl2.ALREADY_SIGNALED || status === gl2.CONDITION_SATISFIED || status === gl2.WAIT_FAILED) {
               gl2.deleteSync(sync);
+              pendingSync = null;
               rafId = window.requestAnimationFrame(cb);
             } else {
               pollId = window.setTimeout(check, 10);
@@ -1674,6 +1686,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
       if (hidden) {
         window.cancelAnimationFrame(rafId);
         window.clearTimeout(pollId);
+        if (pendingSync) { (renderer.getContext() as WebGL2RenderingContext).deleteSync(pendingSync); pendingSync = null; }
         rafId = 0;
         pollId = 0;
         return;
@@ -1689,6 +1702,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
       unsubscribeVisibility();
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(pollId);
+      if (pendingSync) { (renderer.getContext() as WebGL2RenderingContext).deleteSync(pendingSync); pendingSync = null; }
       ro.disconnect();
       controls.removeEventListener('start', onControlsStart);
       canvas.removeEventListener('pointerdown', onPointerDown);
@@ -1954,6 +1968,12 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
                   </button>
                 </div>
 
+                <label className="flex items-center gap-2 text-[11px] font-mono text-zinc-300">
+                  GPU
+                  <select aria-label="Calidad de renderizado" value={qualityMode} onChange={(event) => setQualityMode(event.target.value as QualityMode)} className="bg-black border border-rose-500/40 rounded px-2 py-1 text-zinc-100">
+                    <option value="auto">Auto</option><option value="eco">Eco</option><option value="high">High</option><option value="ultra">Ultra</option>
+                  </select>
+                </label>
                 <div className="flex items-center gap-1 overflow-x-auto max-w-full">
                   {ODYSSEY_ACTS.map((act, idx) => (
                     <button
