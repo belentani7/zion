@@ -1,0 +1,1251 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="description" content="BELENTANI ZION — universo artístico WebGL, música y nueve constelaciones narrativas."><title>BELENTANI — ZION / Living Planet Light</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"}}</script><style>
+:root{color-scheme:dark;--red:#ff174c;--fg:#f4f3f5;--dim:#a4a0aa;--edge:rgba(255,255,255,.13);font-family:Arial,Helvetica,sans-serif;background:#000;color:var(--fg)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#000}button,a{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #ff4168;outline-offset:4px}button{border:0}a{text-decoration:none}#scene,#webgl{position:fixed;inset:0;width:100%;height:100%}#scene{pointer-events:none}#webgl{opacity:0;transition:opacity .8s}body.engine-live #webgl{opacity:1}.fallback{position:absolute;inset:0;background:radial-gradient(ellipse at 45% 45%,#17030b 0,transparent 58%),#000;overflow:hidden}.fallback:after{content:'';position:absolute;inset:-10%;background-image:radial-gradient(circle,#fff 0 .65px,transparent 1.1px),radial-gradient(circle,#ad3555 0 .8px,transparent 1.4px);background-size:103px 127px,173px 199px;opacity:.32;animation:drift 80s linear infinite}.fallbackPlanet{position:absolute;border-radius:50%;inset:0;background:radial-gradient(circle at 30% 25%,#8a2337,#23040e 38%,#070409 66%,#000 82%);box-shadow:inset -12px -10px 45px #000,inset 2px 0 15px #fd2152,0 0 55px #a000303f;overflow:hidden}.fallbackPlanet:after{content:'';position:absolute;inset:-25%;background:repeating-radial-gradient(ellipse at 27% 32%,#ff315b22 0 2px,transparent 3px 15px),repeating-conic-gradient(from 25deg,#f325461a 0 7deg,transparent 9deg 30deg);animation:spin 34s linear infinite;mix-blend-mode:screen}body.engine-live .fallbackPlanet{opacity:0}.fallbackPlanet{transition:opacity .4s}@keyframes spin{to{transform:rotate(360deg)}}@keyframes drift{to{transform:translate(6%,8%)}}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:5}#ui button,#ui a,#ui aside,#ui nav{pointer-events:auto}.top{position:absolute;top:max(22px,env(safe-area-inset-top));left:clamp(20px,4vw,70px);right:clamp(20px,4vw,70px);display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:12px;letter-spacing:.22em;font-size:12px;font-weight:700}.brandmark{width:26px;height:26px;border:1px solid #e8e4ed;transform:rotate(45deg);display:grid;place-items:center}.brandmark:after{content:'';width:8px;height:8px;border:1px solid var(--red);background:#ff174c44}.brand small{display:block;color:var(--dim);font-size:8px;letter-spacing:.25em;margin-top:5px;font-weight:400}.controls{display:flex;gap:6px;align-items:center}.ctrl{background:#09090bba;border:1px solid var(--edge);border-radius:100%;width:40px;height:40px;display:grid;place-items:center;transition:.2s}.ctrl:hover{border-color:var(--red);color:var(--red)}.ctrl svg{width:16px;height:16px}.quality{font-size:10px;font-weight:700;letter-spacing:.05em}.status{display:flex;align-items:center;gap:7px;letter-spacing:.13em;font-size:9px;color:var(--dim);white-space:nowrap;margin-right:8px}.status i{width:6px;height:6px;background:var(--red);border-radius:50%;box-shadow:0 0 12px var(--red)}
+.planet-anchor{position:absolute;left:46%;top:48%;width:min(57vw,69vh);height:min(57vw,69vh);transform:translate(-50%,-50%)}.planet-label{position:absolute;left:50%;top:100%;transform:translate(-50%,10px);white-space:nowrap;font-size:9px;letter-spacing:.28em;color:#a6a0ad}.planet-label:before{content:'+';color:var(--red);margin-right:8px}.hero{position:absolute;left:clamp(20px,5vw,90px);bottom:clamp(44px,9vh,105px);max-width:42vw}.eyebrow{font-size:10px;letter-spacing:.28em;color:var(--red);font-weight:600;margin:0 0 15px}.hero h1{font-size:clamp(40px,7vw,118px);line-height:.81;letter-spacing:-.08em;margin:0;font-weight:800}.hero h1 span{display:block;font-weight:300;color:#f5f2f8;letter-spacing:-.065em;font-size:.57em;margin-top:12px}.hero p:not(.eyebrow){font-size:13px;color:#b1acb6;max-width:260px;line-height:1.55;margin:22px 0 16px}.listen{display:inline-flex;align-items:center;gap:14px;padding:13px 19px;border-radius:2px;background:#f6f3f6;color:#08080b;font-size:11px;font-weight:700;letter-spacing:.13em;transition:background .2s}.listen:hover{background:#ff3158;color:#000}.listen b{font-size:14px}.dock{position:absolute;right:clamp(20px,4vw,70px);bottom:clamp(44px,9vh,105px);display:grid;grid-template-columns:repeat(3,minmax(78px,108px));gap:7px}.docktitle{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#aaa5ae;letter-spacing:.19em;font-size:9px;margin-bottom:8px}.docktitle span:last-child{color:var(--red)}.relic{background:linear-gradient(180deg,transparent 0 60%,#0b0b0db0 78%);border:1px solid var(--edge);border-radius:4px;display:flex;align-items:center;flex-direction:column;justify-content:flex-end;min-width:0;padding:7px 6px 12px;transition:border-color .25s,background .25s;position:relative}.relic:hover,.relic[aria-expanded=true]{border-color:#e74466;background:linear-gradient(180deg,transparent 0 60%,#210710c9 80%)}.model-space{width:100%;height:88px;display:grid;place-items:center;position:relative}.glyph{font-size:42px;font-family:Georgia,serif;color:#bffaff;text-shadow:0 0 17px #76eaff77}.relic[data-relic=machine] .glyph{color:#ff355b}.relic[data-relic=key] .glyph{color:#ffd66e}body.engine-live .glyph{opacity:0}.relic .num{position:absolute;top:7px;left:8px;color:#9c96a0;font-size:8px;letter-spacing:.12em}.relic strong{font-size:10px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.relic small{font-size:9px;color:#a5a1aa;margin-top:5px;white-space:nowrap}.docknote{grid-column:1/-1;color:#77717d;font-size:9px;text-align:right;letter-spacing:.07em;margin-top:3px}.panel{position:absolute;right:clamp(20px,4vw,70px);bottom:clamp(207px,calc(9vh + 162px),267px);width:min(335px,calc(100vw - 40px));max-height:calc(100dvh - 230px);overflow:auto;background:#08080bef;border:1px solid #ffffff26;box-shadow:0 15px 70px #000a;backdrop-filter:blur(20px);padding:19px;border-radius:5px;transform-origin:bottom right;transition:opacity .22s,transform .28s;z-index:10}.panel[hidden]{display:none}.panel h2{font-size:23px;margin:6px 0 13px;letter-spacing:-.04em}.panel .kicker{color:var(--red);font-size:9px;letter-spacing:.2em}.close{position:absolute;right:12px;top:12px;width:32px;height:32px;background:#ffffff0b;border:1px solid var(--edge);border-radius:50%;font-size:19px}.links{display:grid;gap:6px}.platform{display:flex;gap:12px;align-items:center;border:1px solid #ffffff16;background:#ffffff04;padding:11px;border-radius:3px}.platform:hover{border-color:#ff4269;background:#ffffff0d}.platform .logo{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:14px;font-weight:800;flex:none}.platform .name{display:block;font-size:13px;font-weight:600}.platform small{display:block;font-size:10px;color:#aaa5af;margin-top:3px}.platform .arrow{margin-left:auto;color:#bcb6c2}.footer{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:clamp(20px,4vw,70px);right:clamp(20px,4vw,70px);display:flex;justify-content:space-between;gap:10px;color:#807a86;letter-spacing:.14em;font-size:9px}.footer span:last-child{white-space:nowrap}.footer a:hover{color:white}#boot{position:fixed;inset:0;z-index:3;pointer-events:none;display:grid;place-items:center;color:#a39ba6;font-size:10px;letter-spacing:.22em;transition:opacity .5s}#boot.done{opacity:0}#fatal{position:fixed;z-index:6;left:20px;bottom:40px;color:#a5a0ab;font-size:10px;display:none;pointer-events:none}#fatal.show{display:block}#fatalMessage{display:none}.paused .fallbackPlanet:after,.paused .fallback:after{animation-play-state:paused}
+@media(max-width:700px){.top{left:18px;right:18px;top:max(18px,env(safe-area-inset-top))}.brand{font-size:10px;letter-spacing:.16em}.brand small{font-size:7px}.status{display:none}.ctrl{width:35px;height:35px}.planet-anchor{left:50%;top:37%;width:min(88vw,48dvh);height:min(88vw,48dvh)}.hero{left:19px;bottom:auto;top:59%;max-width:90vw}.hero h1{font-size:clamp(40px,11vw,65px)}.hero h1 span{display:inline-block;font-size:.5em;margin:0 0 0 9px}.hero .eyebrow{font-size:8px;margin-bottom:10px}.hero p:not(.eyebrow){display:none}.listen{margin-top:11px;padding:10px 15px;font-size:10px}.dock{left:19px;right:19px;bottom:max(39px,calc(env(safe-area-inset-bottom) + 25px));grid-template-columns:repeat(3,1fr);gap:6px}.docktitle{margin-bottom:2px}.model-space{height:clamp(43px,8dvh,74px);width:100%;max-width:75px}.relic{padding:4px 5px 8px}.relic strong{font-size:9px}.relic small{font-size:8px}.docknote{display:none}.panel{right:19px;left:19px;width:auto;bottom:max(150px,calc(env(safe-area-inset-bottom) + 141px));max-height:calc(100dvh - 200px)}.footer{left:19px;right:19px;font-size:8px}.planet-label{font-size:8px}.glyph{font-size:32px}#fatal{display:none!important}}
+@media(max-height:650px) and (max-width:700px){.planet-anchor{top:33%;width:43dvh;height:43dvh}.hero{top:55%}.hero h1{font-size:36px}.hero .eyebrow{margin-bottom:6px}.listen{margin-top:8px;padding:8px 13px}.model-space{height:41px}.dock{bottom:30px}.footer{bottom:10px}.panel{bottom:125px}}@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#nativeGL{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}body.native-live #nativeGL{opacity:1}body.native-live .fallbackPlanet,body.native-live .glyph{opacity:0}body.engine-live #nativeGL{opacity:0}.ctrl:disabled{opacity:.35;cursor:default}.planet-label{pointer-events:none}@media(max-width:700px){.planet-label{top:97%;transform:translate(-50%,0)}.hero{top:60%}}@media(max-height:650px) and (max-width:700px){.hero{top:55%}}@media(max-height:500px) and (min-width:701px){.top{top:13px}.hero{bottom:38px;max-width:39vw}.hero h1{font-size:45px}.hero p:not(.eyebrow){font-size:11px;margin:12px 0}.dock{bottom:35px;grid-template-columns:repeat(3,78px)}.model-space{height:55px}.panel{bottom:140px;max-height:calc(100dvh - 155px)}.planet-anchor{left:50%;top:48%;height:70vh;width:70vh}.footer{bottom:12px}}
+</style><style id="zion-light-overrides">
+html,body{background:#000}.fallback{background:radial-gradient(ellipse at 18% 22%,#180b353b,transparent 23%),radial-gradient(ellipse at 80% 68%,#07345d28,transparent 21%),#000}.fallbackPlanet{background:radial-gradient(circle at 30% 28%,#bd083b,#73051e 39%,#21000c 69%,#080003 87%);box-shadow:inset -12px -10px 45px #000,inset 2px 0 9px #ed123e,0 0 24px #a000302e}.status,.planet-label,.docktitle,.docknote,.relic .num,.relic strong,.relic small,.hero h1,.hero p,.footer,.brand small,#fatal,#boot{display:none!important}.hero{bottom:42px;top:auto}.listen{background:#12090e9c;color:#eee;border:1px solid #ff416846;border-radius:20px;letter-spacing:.04em;font-size:10px;padding:10px 14px}.dock{grid-template-columns:repeat(4,minmax(52px,86px));bottom:32px;gap:7px}.relic{background:transparent!important;border:1px solid transparent;border-radius:14px;padding:2px;min-height:60px}.relic:focus-visible,.relic:hover,.relic[aria-expanded=true]{border-color:#ff426977!important;background:#20081455!important}.model-space{height:clamp(54px,9vh,80px)}.ticket-relic svg{width:85%;max-width:76px;filter:drop-shadow(0 2px 8px #f7a7ef32);animation:ticketFloat 6s ease-in-out infinite;transform-origin:center}.ticket-relic .model-space{perspective:300px}@keyframes ticketFloat{0%,100%{transform:translateY(-3px) rotateY(-12deg)}50%{transform:translateY(3px) rotateY(12deg)}}.panel{background:#0b0810e8;border:1px solid #a491bd3c;border-radius:18px;bottom:130px;max-height:calc(100dvh - 200px);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}.lore-world{border-top:1px solid #ffffff18;padding:12px 0}.lore-world summary{cursor:pointer;color:#f2d5e0;font-size:13px;font-weight:600;letter-spacing:.03em}.lore-world small{display:block;color:#a89cba;font-size:10px;margin:9px 0}.lore-world p,.lore-intro{font-size:13px;line-height:1.55;color:#c5bdcc;margin:8px 0}.brand{font-size:10px;color:#ed2450}.brandmark{border-color:#df1740;width:17px;height:17px}.ctrl{background:#08080b80}.ctrl:disabled{display:none}.platform{border-radius:8px}.panel .kicker{display:none}.panel h2{padding-right:30px}
+@media(max-width:700px){.planet-anchor{top:46%;width:min(90vw,53dvh);height:min(90vw,53dvh)}.top{left:12px;right:12px;top:max(12px,env(safe-area-inset-top))}.dock{left:auto;right:12px;bottom:max(15px,env(safe-area-inset-bottom));grid-template-columns:repeat(4,minmax(44px,57px));gap:2px}.model-space{height:54px}.relic{min-height:58px}.hero{top:auto;bottom:max(91px,calc(env(safe-area-inset-bottom) + 77px));left:12px}.panel{left:12px;right:12px;bottom:max(87px,calc(env(safe-area-inset-bottom) + 76px));max-height:calc(100dvh - 155px)}}
+@media(prefers-reduced-motion:reduce){.ticket-relic svg{animation:none}}
+</style></head><body>
+<div id="scene" aria-hidden="true"><div class="fallback"></div><canvas id="nativeGL"></canvas><canvas id="webgl"></canvas></div>
+<main id="ui"><header class="top"><a class="brand" href="https://belentani.es" target="_blank" rel="noopener noreferrer"><i class="brandmark"></i><div>BELENTANI<small>ARTIST UNIVERSE / MUSIC</small></div></a><div class="controls"><div class="status"><i></i><span id="status">INITIALIZING</span></div><button class="ctrl" id="audioBtn" disabled type="button" title="Sonido ambiental sintetizado" aria-label="Activar sonido ambiental sintetizado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 9v6h4l5 4V5L9 9H5Z"/><path id="audioWave" style="display:none" d="M17 9.5a4 4 0 0 1 0 5"/></svg></button><button class="ctrl quality" id="qualityBtn" disabled type="button" title="Calidad: AUTO" aria-label="Cambiar calidad gráfica">AUTO</button><button class="ctrl" id="motionBtn" type="button" aria-label="Pausar animación" aria-pressed="false" title="Pausar animación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5v14M15 5v14"/></svg></button><button class="ctrl" id="fullscreenBtn" type="button" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></div></header>
+<div class="planet-anchor" id="planetAnchor" aria-hidden="true"><div class="fallbackPlanet"></div><div class="planet-label">LIVING PLANET / 01</div></div>
+<section class="hero"><p class="eyebrow">A WORLD MADE OF SOUND</p><h1>MUSIC<span>BY BELENTANI.</span></h1><p>Un universo. Todas las frecuencias. Elige cómo escuchar.</p><button class="listen" id="listenBtn" type="button" aria-controls="platformPanel" aria-expanded="false">ESCUCHAR AHORA <b>↗</b></button></section>
+<nav class="dock" id="relicDock" aria-label="Reliquias musicales y lore"><div class="docktitle"><span>CHOOSE YOUR SIGNAL</span><span>03 NODES</span></div>
+<button class="relic" type="button" data-relic="diamond" aria-label="Diamante: Spotify y Apple Music" aria-controls="platformPanel" aria-expanded="false"><span class="num">01</span><span class="model-space"><span class="glyph" aria-hidden="true">◇</span></span><strong>DIAMOND</strong><small>Streaming</small></button>
+<button class="relic" type="button" data-relic="machine" aria-label="Máquina: YouTube y SoundCloud" aria-controls="platformPanel" aria-expanded="false"><span class="num">02</span><span class="model-space"><span class="glyph" aria-hidden="true">◎</span></span><strong>MACHINE</strong><small>Video / Audio</small></button>
+<button class="relic" type="button" data-relic="key" aria-label="Llave: tiendas musicales" aria-controls="platformPanel" aria-expanded="false"><span class="num">03</span><span class="model-space"><span class="glyph" aria-hidden="true">♜</span></span><strong>KEY</strong><small>Music stores</small></button><button class="relic ticket-relic" type="button" id="ticketRelic" aria-label="Ticket: lore y universo artístico" aria-controls="platformPanel" aria-expanded="false"><span class="model-space"><svg viewBox="0 0 100 70" aria-hidden="true"><defs><linearGradient id="ticketGlass" x2="1" y2="1"><stop stop-color="#8cfaff"/><stop offset=".38" stop-color="#1c153c"/><stop offset=".68" stop-color="#ad3a83"/><stop offset="1" stop-color="#ffc771"/></linearGradient></defs><path d="M10 15H90V27Q76 35 90 43V55H10V43Q24 35 10 27Z" fill="#241328" fill-opacity=".85" stroke="url(#ticketGlass)" stroke-width="2"/><path d="M67 18V52M18 22H58M18 46H58" stroke="#cbb2ec" stroke-opacity=".6" stroke-dasharray="3 3"/><path d="M40 23L50 35L40 47L30 35Z" fill="none" stroke="#ffcf9c"/><path d="M74 24V46M78 24V46M83 24V46" stroke="#bce5fd" opacity=".8"/></svg></span><strong>TICKET</strong><small>Lore</small></button></nav>
+<aside class="panel" id="platformPanel" aria-labelledby="panelTitle" hidden><button class="close" id="closePanel" aria-label="Cerrar plataformas" type="button">×</button><div class="kicker">BELENTANI / EXTERNAL SIGNAL</div><h2 id="panelTitle">Listen everywhere</h2><div class="links" id="platformLinks"></div></aside>
+<footer class="footer"><span>© 2026 BELENTANI &nbsp; / &nbsp; <a href="https://belentani.es" target="_blank" rel="noopener noreferrer">ARTIST UNIVERSE ↗</a></span><span id="fpsValue">MUSIC / 001</span></footer></main>
+<div id="boot" role="status">CONNECTING TO THE LIVING PLANET…</div><div id="fatal" role="status">Modo gráfico alternativo · enlaces disponibles<code id="fatalMessage"></code></div>
+<script>
+const platforms=[{group:'diamond',name:'Spotify',logo:'≋',color:'#167a40',url:'https://open.spotify.com/artist/2bU5Ir70YHHuUnq2f3WCYl'},{group:'diamond',name:'Apple Music',logo:'♪',color:'#c52851',url:'https://music.apple.com/es/artist/belentani/1522171354'},{group:'machine',name:'YouTube',logo:'▶',color:'#b90022',url:'https://www.youtube.com/@belentani'},{group:'machine',name:'SoundCloud',logo:'☁',color:'#b94d0a',url:'https://soundcloud.com/belentani'},{group:'key',name:'Amazon Music',logo:'a',color:'#117080',url:'https://music.amazon.com/artists/B08CCL64PF/belentani'},{group:'key',name:'Deezer',logo:'♥',color:'#713dcc',url:'https://www.deezer.com/artist/99797362'},{group:'diamond',name:'Tidal',logo:'◈',color:'#0f4c5c',search:true,url:'https://tidal.com/search?q=Belentani'},{group:'diamond',name:'YouTube Music',logo:'♫',color:'#c4161c',search:true,url:'https://music.youtube.com/search?q=Belentani'},{group:'machine',name:'Bandcamp',logo:'b',color:'#1d7f9c',search:true,url:'https://bandcamp.com/search?q=Belentani'},{group:'machine',name:'Audiomack',logo:'◉',color:'#b86400',search:true,url:'https://audiomack.com/search?q=Belentani'},{group:'key',name:'Qobuz',logo:'Q',color:'#2a64d0',search:true,url:'https://www.qobuz.com/us-en/search?q=Belentani'},{group:'key',name:'Beatport',logo:'▲',color:'#0a7a55',search:true,url:'https://www.beatport.com/search?q=Belentani'},{group:'ticket',name:'BELENTANI · Official website',logo:'✳',color:'#9f1240',url:'https://belentani.es',description:'Noticias y contacto · no es una taquilla'}];
+const ZION_LORE=[{"title":"LA GÉNESIS","subtitle":"EL NACIMIENTO DEL ARTISTA","genre":"PRIMERA CONSTELACIÓN · IDENTIDAD","description":"Antes del personaje, la voz. Antes de la galaxia, una decisión: existir como artista sin pedir permiso.","body":"BELENTANI no nace de una única canción. Nace de convertir experiencias, idiomas, imágenes y contradicciones en un lenguaje propio. Génesis es el lugar donde un artista deja de explicarse y empieza a construir su propia mitología."},{"title":"JUDAS","subtitle":"EL BESO Y LA TRAICIÓN","genre":"ERA JUDAS · DARK POP","description":"Un beso abre la puerta. La traición deja de ser un final y se convierte en una pregunta.","body":"JUDAS es una figura teatral dentro de una obra de pop oscuro. Entre cuero rojo, lluvia, neón y memoria, el relato transforma el acto de traicionar en un espejo: ¿qué ocurre cuando el personaje observado se convierte en quien observa?"},{"title":"SHARK EYES","subtitle":"LA MIRADA QUE NO PARPADEA","genre":"RETRATO · TRANSFORMACIÓN","description":"Un primer plano en blanco y negro. Lo que no se dice queda suspendido en la mirada.","body":"SHARK EYES nace como un ejercicio de presencia, confrontación e identidad visual. Sin adornos. El rostro frente a la cámara deja de pedir una explicación: sostiene la mirada hasta que el espectador decide qué significa."},{"title":"CASSANDRA","subtitle":"EL FUEGO DE LA PROFECÍA","genre":"MITO · DRAMA · VOZ","description":"La verdad puede llegar demasiado pronto; el fuego ilumina lo que nadie quiere reconocer.","body":"CASSANDRA habita la frontera entre mito y música contemporánea. La imagen del fuego, la intuición y las voces en conflicto se transforma en una puesta en escena sobre el precio de ver y no ser escuchado."},{"title":"O AVESSO DO MAR","subtitle":"LA MEMORIA COMO OCÉANO","genre":"CANCIÓN EN PORTUGUÉS · POESÍA","description":"Un barco no se construye en el mar: nace de un sueño que se permitió soñar.","body":"En O AVESSO DO MAR, los recuerdos adoptan leyes imposibles: un mapa en un bolsillo, un faro en el forro de un abrigo, una vela antes del viento. El amor se expresa en imágenes de realismo mágico, no en explicaciones."},{"title":"CAT L’HOME","subtitle":"LA METAMORFOSIS DEL PERSONAJE","genre":"PERSONAJES · EXPERIMENTO POP","description":"Cada versión de uno mismo puede abrir una puerta que antes no existía.","body":"CAT L’HOME pertenece al territorio en el que BELENTANI juega con identidades y personajes. Un laboratorio de máscaras, deseo de libertad y expresión musical que convive con otros nombres de su cosmología."},{"title":"OMEGA CORE","subtitle":"EL SISTEMA QUE LOS UNE","genre":"ARQUITECTURA · INFINITO","description":"Nueve destinos visibles. Un número indeterminado de habitaciones aún por nacer.","body":"OMEGA no es una canción: es la gramática espacial del universo. Aquí los mundos dejan de ser páginas aisladas y empiezan a relacionarse. El mapa es dinámico; las constelaciones son vivas; el artista permanece reconocible en cada mutación."},{"title":"EL ARCHIVO","subtitle":"LA MEMORIA NO SE BORRA","genre":"OBRA · HUELLAS · VERSIONES","description":"La historia conserva sus versiones. Una obra no desaparece al cambiar de forma.","body":"El archivo se concibe como un lugar de acceso a la evolución artística: ideas, canciones, imágenes, personajes y procesos seleccionados. No promete material privado ni grabaciones que no hayan sido autorizadas para publicación."},{"title":"LA SEÑAL","subtitle":"EL UNIVERSO SIGUE ABIERTO","genre":"BELENTANI · CONTACTO","description":"Un universo artístico no termina en la pantalla: se abre a quienes quieren escucharlo.","body":"La última constelación no es un cierre. Es una salida hacia la presencia pública del artista y el universo que seguirá transformándose. Explora la página oficial y descubre qué se ha convertido en obra real."}];
+const panel=document.getElementById('platformPanel'), links=document.getElementById('platformLinks'), listen=document.getElementById('listenBtn'), relics=[...document.querySelectorAll('[data-relic]')];let current=null, trigger=null;
+function signal(group,button){if(current===group&&!panel.hidden){closePanel();return;}current=group;trigger=button;document.getElementById('panelTitle').textContent=({diamond:'Streaming',machine:'Video & audio',key:'More music',all:'Escuchar en todas partes',ticket:'ZION · Universo y lore'})[group];links.replaceChildren(...platforms.filter(p=>(group==='all'&&p.group!=='ticket')||p.group===group).map(p=>{const a=document.createElement('a');a.className='platform';a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';const l=document.createElement('span');l.className='logo';l.style.setProperty('--accent',p.color);l.textContent=p.logo;l.setAttribute('aria-hidden','true');const t=document.createElement('span');const n=document.createElement('span');n.className='name';n.textContent=p.name;const s=document.createElement('small');s.textContent=p.description||(p.search?'Búsqueda de BELENTANI':'BELENTANI · perfil musical');t.append(n,s);const ar=document.createElement('span');ar.className='arrow';ar.textContent='↗';ar.setAttribute('aria-hidden','true');a.append(l,t,ar);return a;}));if(group==='ticket'){const intro=document.createElement('p');intro.className='lore-intro';intro.textContent='ZION no es un lugar: es la frecuencia donde el dato se vuelve emoción. Nueve constelaciones del universo artístico.';links.prepend(intro);for(const w of ZION_LORE){const d=document.createElement('details');d.className='lore-world';const s=document.createElement('summary');s.textContent=w.title;const q=document.createElement('small');q.textContent=w.genre;const p=document.createElement('p');p.textContent=w.body;d.append(s,q,p);links.append(d)}const note=document.createElement('p');note.className='lore-intro';note.textContent='Narrativa artística: estas constelaciones no implican publicaciones musicales independientes ni entradas a conciertos disponibles.';links.append(note)}panel.hidden=false;document.getElementById('ticketRelic').setAttribute('aria-expanded',String(group==='ticket'));relics.forEach(b=>b.setAttribute('aria-expanded',String(b===button)));listen.setAttribute('aria-expanded',String(button===listen));document.dispatchEvent(new CustomEvent('music-focus',{detail:group==='ticket'?'all':group}));document.getElementById('closePanel').focus({preventScroll:true});}
+function closePanel(){panel.hidden=true;current=null;document.getElementById('ticketRelic').setAttribute('aria-expanded','false');[listen,...relics].forEach(b=>b.setAttribute('aria-expanded','false'));document.dispatchEvent(new CustomEvent('music-focus',{detail:'all'}));trigger?.focus({preventScroll:true});}
+document.getElementById('ticketRelic').addEventListener('click',e=>signal('ticket',e.currentTarget));relics.forEach(b=>b.addEventListener('click',()=>signal(b.dataset.relic,b)));listen.addEventListener('click',()=>signal('all',listen));document.getElementById('closePanel').addEventListener('click',closePanel);addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)closePanel();});
+const motionBtn=document.getElementById('motionBtn');motionBtn.addEventListener('click',()=>{let p=motionBtn.getAttribute('aria-pressed')!=='true';motionBtn.setAttribute('aria-pressed',String(p));motionBtn.setAttribute('aria-label',p?'Reanudar animación':'Pausar animación');motionBtn.title=p?'Reanudar animación':'Pausar animación';motionBtn.querySelector('path').setAttribute('d',p?'M8 5l11 7-11 7z':'M9 5v14M15 5v14');document.body.classList.toggle('paused',p);document.dispatchEvent(new CustomEvent('music-motion',{detail:p}));});
+document.getElementById('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){console.warn('Fullscreen unavailable',e);}});window.__OMEGA_STARTED__=false;setTimeout(()=>{if(!document.body.classList.contains('engine-live')&&!document.body.classList.contains('native-live')){document.getElementById('boot').classList.add('done');document.getElementById('status').textContent='CSS MODE';document.getElementById('fatal').classList.add('show');}},6500);
+</script><script>(()=>{
+ const canvas=document.getElementById('nativeGL');let gl,program,raf,paused=false,dead=false,first=performance.now(),last=0;
+ function start(){if(dead||document.body.classList.contains('engine-live'))return;try{
+ gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false});if(!gl) return;
+ const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+ const fs=`precision highp float;uniform vec2 res;uniform vec4 planet;uniform vec4 nodes[3];uniform float time;uniform float arrival;uniform float dpr;
+ float hash(vec3 p){p=fract(p*.3183099+vec3(.11,.37,.71));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+ float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ float fbm(vec3 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.08+vec3(13.2,7.1,4.7);a*=.5;}return v;}
+ mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+ float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+ vec3 surface(vec2 q){float r=length(q);vec3 c=vec3(.35,.008,.035)*exp(-abs(r-1.)*22.)*.64;if(r>1.)return c;vec3 n=vec3(q,sqrt(max(0.,1.-r*r)));vec3 p=n;p.xz=rot(time*.075)*p.xz;float w=fbm(p*3.1);float h=fbm(p*7.+w*3.);float f=fbm(p*15.+w*4.);float land=smoothstep(.43,.64,h);float v=pow(max(0.,1.-abs(sin(h*38.+w*11.))),14.);float light=max(.0,dot(n,normalize(vec3(-.6,.65,1.))));float rim=pow(1.-n.z,3.8);vec3 base=mix(vec3(.006,.009,.017),vec3(.075,.011,.029),land);base*=.2+light*1.35;vec3 veins=vec3(.86,.018,.105)*v*(.25+.75*light)*smoothstep(.3,.65,f)*(.84+.16*sin(time*1.2+h*12.));vec3 ocean=vec3(.008,.045,.072)*pow(max(0.,dot(reflect(-normalize(vec3(-.6,.65,1.)),n),vec3(0,0,1))),28.)*(1.-land);return base+veins+ocean+vec3(.62,.006,.062)*rim*(.25+.55*light)+c;}
+ vec3 relic(vec2 p,int kind){p=rot(sin(time*.8+float(kind))*.14)*p;float r=length(p),a=atan(p.y,p.x);float line=0.;vec3 color=vec3(.95,.11,.25);if(kind==0){color=vec3(.54,.91,1.);p.x*=1.+.17*sin(time*.8);float d=max(abs(p.x)*.85+p.y*.63,abs(p.x)*.85-p.y*.89);float m=1.-smoothstep(.60,.64,d);float facet=pow(.5+.5*cos(a*7.+time*.6),3.);float edge=exp(-abs(d-.60)*65.);line=m*(.11+.53*facet)*(.45+.55*sin(a*3.+1.2)*sin(a*3.+1.2))+edge*.85;}else if(kind==1){float t=a+time*.22;line=exp(-abs(r-.78)*45.)*.66+exp(-abs(r-.60)*65.)*.7+exp(-abs(r-.34-.08*cos(t*12.))*48.)*.95;line+=exp(-abs(r-.86)*27.)*pow(.5+.5*cos(t*24.),5.)*.6;line+=exp(-r*10.)*.7;}else{color=vec3(1.,.72,.19);float ring=abs(length(p-vec2(0,.39))-.27);float stem=seg(p,vec2(0,.13),vec2(0,-.7));float tooth=min(seg(p,vec2(0,-.49),vec2(.24,-.49)),seg(p,vec2(0,-.68),vec2(.17,-.68)));float d=min(ring,min(stem,tooth));line=(1.-smoothstep(.045,.09,d))*(.5+.45*cos(p.x*19.+time*.6));line+=exp(-d*20.)*.23;}return color*line;}
+ void main(){vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec2 q=(px-planet.xy)/planet.z;q.y=-q.y;vec3 c=surface(q);float alpha=clamp(max(c.r,max(c.g,c.b))*1.6,0.,1.);if(length(q)<1.)alpha=1.;for(int i=0;i<3;i++){vec2 p=(px-nodes[i].xy)/nodes[i].z;p.y=-p.y;if(length(p)<1.5){vec3 a=relic(p,i);c+=a;alpha=max(alpha,clamp(max(a.r,max(a.g,a.b))*1.3,0.,1.));}}gl_FragColor=vec4(c,alpha);}`;
+ function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);const U=Object.fromEntries(['res','planet','nodes[0]','time','arrival','dpr'].map(n=>[n,gl.getUniformLocation(program,n)]));
+ let t=0;const anchor=document.getElementById('planetAnchor');const from=[[.19,.46],[.51,.64],[.82,.38]],ids=['diamond','machine','key'];const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function draw(now){if(dead||document.body.classList.contains('engine-live')){document.body.classList.remove('native-live');return;}raf=requestAnimationFrame(draw);if(document.hidden||now-last<32)return;last=now;if(!paused&&!reduced)t=(now-first)/1000;const ratio=Math.min(devicePixelRatio,innerWidth<700?1:1.35);const w=Math.round(innerWidth*ratio),h=Math.round(innerHeight*ratio);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}const p=anchor.getBoundingClientRect();gl.uniform2f(U.res,w,h);gl.uniform4f(U.planet,(p.left+p.width/2)*ratio,(p.top+p.height/2)*ratio,Math.min(p.width,p.height)*.48*ratio,0);const arr=[];ids.forEach((id,i)=>{const r=document.querySelector('[data-relic='+id+'] .model-space').getBoundingClientRect(),u=reduced?1:1-Math.pow(1-Math.min(1,Math.max(0,(now-first-i*120)/2200)),4);const x=from[i][0]*innerWidth*(1-u)+(r.left+r.width/2)*u;const y=from[i][1]*innerHeight*(1-u)+(r.top+r.height/2)*u-Math.sin(u*Math.PI)*35+Math.sin(t+i)*2;arr.push(x*ratio,y*ratio,(Math.min(innerWidth,innerHeight)*.1*(1-u)+Math.min(r.width,r.height)*.42*u)*ratio,0);});gl.uniform4fv(U['nodes[0]'],new Float32Array(arr));gl.uniform1f(U.time,t);gl.drawArrays(gl.TRIANGLES,0,6);document.body.classList.add('native-live');document.getElementById('status').textContent='WEBGL LOCAL';document.getElementById('boot').classList.add('done');document.getElementById('fatal').classList.remove('show');}
+ raf=requestAnimationFrame(draw);document.addEventListener('music-motion',e=>paused=e.detail);addEventListener('pagehide',()=>{dead=true;cancelAnimationFrame(raf)},{once:true});canvas.addEventListener('webglcontextlost',()=>{dead=true;document.body.classList.remove('native-live');document.getElementById('status').textContent='CSS MODE';});
+ }catch(e){console.warn('Native WebGL fallback:',e);}}
+ setTimeout(start,400);
+})();
+</script><script type="module">
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    window.__OMEGA_STARTED__ = true;
+
+    const canvas = document.getElementById("webgl");
+    const fatal = document.getElementById("fatal");
+    const fatalMessage = document.getElementById("fatalMessage");
+    const isMobile = matchMedia("(max-width: 720px), (pointer: coarse)").matches;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function fail(error) {
+      console.error(error);
+      fatalMessage.textContent = String(error?.stack || error?.message || error);
+      fatal.classList.add("show");
+      document.body.classList.remove("engine-live");
+      document.getElementById("status").textContent = "CSS MODE";
+      document.getElementById("boot")?.classList.add("done");
+    }
+
+    function supportsWebGL() {
+      try {
+        const test = document.createElement("canvas");
+        return !!(window.WebGL2RenderingContext && test.getContext("webgl2")) ||
+               !!test.getContext("webgl");
+      } catch {
+        return false;
+      }
+    }
+
+    if (!supportsWebGL()) {
+      fail(new Error("WebGL no está disponible en este navegador o equipo."));
+      throw new Error("WebGL unavailable");
+    }
+
+    try {
+      const clock = new THREE.Clock();
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x000000, 0.014);
+
+      const camera = new THREE.PerspectiveCamera(43, innerWidth / innerHeight, 0.05, 120);
+      camera.position.set(0, 0, 11);
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: !isMobile,
+        alpha: false,
+        powerPreference: "high-performance",
+        stencil: false,
+        depth: true
+      });
+      renderer.setClearColor(0x000000, 1);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.88;
+
+      let qualityMode = "auto";
+      let currentDpr = 1;
+
+      function desiredPixelRatio() {
+        if (qualityMode === "eco") return 1;
+        if (qualityMode === "ultra") return Math.min(devicePixelRatio, 2);
+        return Math.min(devicePixelRatio, isMobile ? 1.25 : 1.6);
+      }
+
+      currentDpr = desiredPixelRatio();
+      renderer.setPixelRatio(currentDpr);
+      renderer.setSize(innerWidth, innerHeight, false);
+
+      canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.remove('engine-live');document.getElementById('status').textContent='CSS MODE';renderer.setAnimationLoop(null);});
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      const environmentTarget = pmrem.fromScene(room, 0.04);
+      scene.environment = environmentTarget.texture;
+      room.dispose();
+      pmrem.dispose();
+
+      const composer = new EffectComposer(renderer);
+      if (composer.setPixelRatio) composer.setPixelRatio(currentDpr);
+
+      const renderPass = new RenderPass(scene, camera);
+      composer.addPass(renderPass);
+
+      const bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(innerWidth, innerHeight),
+        isMobile ? 0.85 : 1.15,
+        0.68,
+        0.18
+      );
+      composer.addPass(bloomPass);
+
+      const CinematicShader = {
+        uniforms: {
+          tDiffuse: { value: null },
+          uTime: { value: 0 },
+          uResolution: { value: new THREE.Vector2(innerWidth * currentDpr, innerHeight * currentDpr) },
+          uAberration: { value: isMobile ? 0.0011 : 0.0018 },
+          uGrain: { value: 0.035 },
+          uVignette: { value: 0.72 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D tDiffuse;
+          uniform float uTime;
+          uniform vec2 uResolution;
+          uniform float uAberration;
+          uniform float uGrain;
+          uniform float uVignette;
+          varying vec2 vUv;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+
+          void main() {
+            vec2 uv = vUv;
+            vec2 centered = uv - 0.5;
+            float radial = dot(centered, centered);
+            vec2 shift = centered * radial * uAberration * 10.0;
+
+            float r = texture2D(tDiffuse, uv + shift).r;
+            float g = texture2D(tDiffuse, uv).g;
+            float b = texture2D(tDiffuse, uv - shift).b;
+            vec3 color = vec3(r, g, b);
+
+            float grain = hash21(uv * uResolution + fract(uTime) * 213.4) - 0.5;
+            color += grain * uGrain;
+
+            float vignette = (1.0-smoothstep(0.16, 0.88, radial * uVignette));
+            color *= mix(0.64, 1.0, vignette);
+
+            float scan = sin((uv.y * uResolution.y) * 1.55) * 0.003;
+            color -= scan;
+
+            gl_FragColor = vec4(color, 1.0);
+          }
+        `
+      };
+
+      const cinematicPass = new ShaderPass(CinematicShader);
+      composer.addPass(cinematicPass);
+      composer.addPass(new OutputPass());
+
+      // ---------- UTILIDADES DE SHADER ----------
+      const valueNoiseGLSL = `
+        float hash31(vec3 p) {
+          p = fract(p * 0.1031);
+          p += dot(p, p.yzx + 33.33);
+          return fract((p.x + p.y) * p.z);
+        }
+
+        float vnoise(vec3 p) {
+          vec3 i = floor(p);
+          vec3 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+
+          return mix(
+            mix(
+              mix(hash31(i + vec3(0,0,0)), hash31(i + vec3(1,0,0)), f.x),
+              mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x),
+              f.y
+            ),
+            mix(
+              mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x),
+              mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x),
+              f.y
+            ),
+            f.z
+          );
+        }
+
+        float fbm(vec3 p) {
+          float sum = 0.0;
+          float amp = 0.5;
+          mat3 rot = mat3(
+             0.00,  0.80,  0.60,
+            -0.80,  0.36, -0.48,
+            -0.60, -0.48,  0.64
+          );
+          for (int i = 0; i < 5; i++) {
+            sum += amp * vnoise(p);
+            p = rot * p * 2.03 + 13.7;
+            amp *= 0.5;
+          }
+          return sum;
+        }
+      `;
+
+      // ---------- FONDO: NEBULOSA PROCEDURAL ----------
+      const nebulaUniforms = {
+        uTime: { value: 0 },
+        uRed: { value: new THREE.Color(0xff003c) },
+        uCyan: { value: new THREE.Color(0x4af4ff) }
+      };
+
+      const nebula = new THREE.Mesh(
+        new THREE.SphereGeometry(58, isMobile ? 32 : 48, isMobile ? 20 : 32),
+        new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          depthWrite: false,
+          uniforms: nebulaUniforms,
+          vertexShader: `
+            varying vec3 vDirection;
+            void main() {
+              vDirection = normalize(position);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uRed;
+            uniform vec3 uCyan;
+            varying vec3 vDirection;
+            ${valueNoiseGLSL}
+
+            void main() {
+              vec3 d = normalize(vDirection);
+              float n1 = fbm(d * 4.1 + vec3(uTime * 0.018, -uTime * 0.011, 0.0));
+              float n2 = fbm(d * 9.0 - vec3(0.0, uTime * 0.013, uTime * 0.008));
+              float bands = pow(max(0.0, n1 * 0.78 + n2 * 0.34 - 0.48), 2.25);
+
+              float redMask = smoothstep(0.22, 0.88, d.y * 0.35 + n1);
+              float cyanMask = smoothstep(0.63, 0.92, n2 + d.x * 0.16);
+
+              vec3 base = vec3(0.0015, 0.0007, 0.003);
+              vec3 color = base;
+              color += uRed * bands * (0.12 + redMask * 0.56);
+              color += uCyan * pow(cyanMask, 5.0) * 0.055;
+              color += vec3(0.11, 0.015, 0.08) * pow(n1, 5.0) * 0.16;
+
+              float horizon = pow(1.0 - abs(d.y), 7.0);
+              color += uRed * horizon * 0.008;
+
+              gl_FragColor = vec4(color, 1.0);
+            }
+          `
+        })
+      );
+      scene.add(nebula);
+
+      // ---------- ESTRELLAS GPU ----------
+      function createStarfield(count) {
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const sizes = new Float32Array(count);
+        const phases = new Float32Array(count);
+
+        const white = new THREE.Color(0xeef7ff);
+        const red = new THREE.Color(0xff174f);
+        const cyan = new THREE.Color(0x8bfaff);
+        const color = new THREE.Color();
+
+        for (let i = 0; i < count; i++) {
+          const radius = 17 + Math.pow(Math.random(), 0.42) * 48;
+          const theta = Math.random() * Math.PI * 2;
+          const z = Math.random() * 2 - 1;
+          const xy = Math.sqrt(1 - z * z);
+
+          positions[i * 3] = radius * xy * Math.cos(theta);
+          positions[i * 3 + 1] = radius * z;
+          positions[i * 3 + 2] = radius * xy * Math.sin(theta);
+
+          const pick = Math.random();
+          color.copy(pick > 0.965 ? red : pick > 0.91 ? cyan : white);
+          color.multiplyScalar(0.48 + Math.random() * 0.72);
+
+          colors[i * 3] = color.r;
+          colors[i * 3 + 1] = color.g;
+          colors[i * 3 + 2] = color.b;
+          sizes[i] = 0.8 + Math.pow(Math.random(), 4) * 4.6;
+          phases[i] = Math.random() * Math.PI * 2;
+        }
+
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+        geometry.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+
+        const material = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uTime: { value: 0 },
+            uPixelRatio: { value: currentDpr }
+          },
+          vertexShader: `
+            attribute vec3 aColor;
+            attribute float aSize;
+            attribute float aPhase;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            varying vec3 vColor;
+            varying float vAlpha;
+
+            void main() {
+              vec4 mv = modelViewMatrix * vec4(position, 1.0);
+              float twinkle = 0.58 + 0.42 * sin(uTime * (0.7 + fract(aPhase) * 1.9) + aPhase);
+              vColor = aColor;
+              vAlpha = twinkle;
+              gl_PointSize = min(10.0, aSize * uPixelRatio * twinkle * (230.0 / max(1.0, -mv.z)));
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vColor;
+            varying float vAlpha;
+            void main() {
+              vec2 p = gl_PointCoord - 0.5;
+              float d = length(p);
+              float core = (1.0-smoothstep(0.02, 0.5, d));
+              float halo = exp(-d * 8.5);
+              float alpha = (core * 0.75 + halo * 0.45) * vAlpha;
+              if (alpha < 0.02) discard;
+              gl_FragColor = vec4(vColor * (1.0 + halo), alpha);
+            }
+          `
+        });
+
+        const stars = new THREE.Points(geometry, material);
+        stars.userData.material = material;
+        return stars;
+      }
+
+      const stars = createStarfield(isMobile ? 4700 : 10500);
+      scene.add(stars);
+
+      // ---------- LUCES ----------
+      scene.add(new THREE.AmbientLight(0x273142, 0.22));
+
+      const redLight = new THREE.PointLight(0xff003c, 16, 18, 1.8);
+      redLight.position.set(0.2, 0.5, 2.8);
+      scene.add(redLight);
+
+      const goldLight = new THREE.PointLight(0xffc447, 11, 11, 2);
+      goldLight.position.set(4.4, 1.6, 3.2);
+      scene.add(goldLight);
+
+      const cyanLight = new THREE.PointLight(0x75f8ff, 10, 11, 2);
+      cyanLight.position.set(-4.2, 1.5, 3.4);
+      scene.add(cyanLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 2.3);
+      rimLight.position.set(-1, 5, 6);
+      scene.add(rimLight);
+
+      // ---------- PLANETA VIVO ----------
+      const planetUniforms = {
+        uTime: { value: 0 },
+        uRed: { value: new THREE.Color(0xff003c) },
+        uRedHot: { value: new THREE.Color(0xff6b8f) },
+        uCyan: { value: new THREE.Color(0x64f8ff) }
+      };
+
+      const planetMaterial = new THREE.ShaderMaterial({
+        uniforms: planetUniforms,
+        vertexShader: `
+          uniform float uTime;
+          varying vec3 vWorldPosition;
+          varying vec3 vWorldNormal;
+          varying vec3 vObjectPosition;
+          varying float vTerrain;
+          ${valueNoiseGLSL}
+
+          void main() {
+            vec3 n = normalize(normal);
+            float macro = fbm(n * 3.4 + vec3(uTime * 0.026, -uTime * 0.018, 0.0));
+            float detail = vnoise(n * 18.0 - vec3(0.0, uTime * 0.035, 0.0));
+            float breath = sin(uTime * 1.35 + macro * 8.0) * 0.018;
+            float displacement = (macro - 0.5) * 0.16 + (detail - 0.5) * 0.028 + breath;
+            vec3 displaced = position + n * displacement;
+
+            vec4 world = modelMatrix * vec4(displaced, 1.0);
+            vWorldPosition = world.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * normal);
+            vObjectPosition = n;
+            vTerrain = macro + detail * 0.15;
+            gl_Position = projectionMatrix * viewMatrix * world;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uRed;
+          uniform vec3 uRedHot;
+          uniform vec3 uCyan;
+          varying vec3 vWorldPosition;
+          varying vec3 vWorldNormal;
+          varying vec3 vObjectPosition;
+          varying float vTerrain;
+          ${valueNoiseGLSL}
+
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(cameraPosition - vWorldPosition);
+            vec3 L = normalize(vec3(-0.45, 0.72, 0.55));
+
+            float lambert = max(dot(N, L), 0.0);
+            float rim = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+            float terrain = vTerrain + fbm(vObjectPosition * 12.0) * 0.13;
+            float landMask = smoothstep(0.48, 0.60, terrain);
+
+            vec3 ocean = vec3(0.001, 0.007, 0.014);
+            vec3 land = vec3(0.008, 0.012, 0.014);
+            vec3 base = mix(ocean, land, landMask);
+
+            float cellular = fbm(vObjectPosition * 27.0 + vec3(0.0, uTime * 0.025, 0.0));
+            float lineWave = abs(sin((terrain * 27.0 + cellular * 7.5 + uTime * 0.13) * 3.14159));
+            float veins = smoothstep(0.955, 0.997, lineWave) * smoothstep(0.43, 0.68, terrain);
+            float micro = smoothstep(0.82, 0.97, cellular) * smoothstep(0.52, 0.77, terrain);
+
+            float pulse = 0.55 + 0.45 * sin(uTime * 2.15 + terrain * 18.0);
+            vec3 emission = uRed * veins * (1.0 + pulse * 4.2);
+            emission += uRedHot * micro * (0.08 + pulse * 0.35);
+
+            float polar = pow(abs(vObjectPosition.y), 8.0);
+            float auroraBands = smoothstep(0.4, 0.95, sin(vObjectPosition.x * 15.0 + cellular * 9.0 + uTime) * 0.5 + 0.5);
+            emission += uCyan * polar * auroraBands * 0.32;
+
+            vec3 lit = base * (0.15 + lambert * 1.15);
+            lit += vec3(0.12, 0.16, 0.2) * pow(max(dot(reflect(-L, N), V), 0.0), 42.0) * (1.0 - landMask);
+            lit += emission;
+            lit += uRed * rim * 0.13;
+
+            gl_FragColor = vec4(lit, 1.0);
+          }
+        `
+      });
+
+      const planet = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(1.56, isMobile ? 5 : 6),
+        planetMaterial
+      );
+      planet.userData.rootName = "planet";
+      scene.add(planet);
+
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.78, isMobile ? 48 : 80, isMobile ? 32 : 56),
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          side: THREE.BackSide,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uTime: { value: 0 },
+            uRed: { value: new THREE.Color(0xff003c) },
+            uCyan: { value: new THREE.Color(0x52f6ff) }
+          },
+          vertexShader: `
+            varying vec3 vWorldPosition;
+            varying vec3 vWorldNormal;
+            void main() {
+              vec4 world = modelMatrix * vec4(position, 1.0);
+              vWorldPosition = world.xyz;
+              vWorldNormal = normalize(mat3(modelMatrix) * normal);
+              gl_Position = projectionMatrix * viewMatrix * world;
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform vec3 uRed;
+            uniform vec3 uCyan;
+            varying vec3 vWorldPosition;
+            varying vec3 vWorldNormal;
+            void main() {
+              vec3 V = normalize(cameraPosition - vWorldPosition);
+              float fresnel = pow(1.0 - abs(dot(normalize(vWorldNormal), V)), 2.15);
+              float polar = pow(abs(normalize(vWorldNormal).y), 5.0);
+              float pulse = 0.78 + 0.22 * sin(uTime * 1.6);
+              vec3 color = mix(uRed, uCyan, polar * 0.52);
+              gl_FragColor = vec4(color * fresnel * 1.5, fresnel * 0.34 * pulse);
+            }
+          `
+        })
+      );
+      atmosphere.userData.rootName = "planet";
+      scene.add(atmosphere);
+
+      // ---------- MÁQUINA VIVA ----------
+      const machine = new THREE.Group();
+      machine.userData.rootName = "machine";
+      scene.add(machine);
+
+      const machineMetal = new THREE.MeshPhysicalMaterial({
+        color: 0x09090d,
+        metalness: 0.96,
+        roughness: 0.24,
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.2,
+        emissive: 0xff003c,
+        emissiveIntensity: 1.65,
+        envMapIntensity: 1.5
+      });
+
+      const machineDark = new THREE.MeshStandardMaterial({
+        color: 0x030305,
+        metalness: 0.88,
+        roughness: 0.34,
+        emissive: 0x410010,
+        emissiveIntensity: 1.2
+      });
+
+      const ringData = [
+        { r: 2.16, tube: 0.025, rot: [0.62, 0.18, 0.0], speed: 0.105 },
+        { r: 2.60, tube: 0.032, rot: [-0.32, 0.38, 0.46], speed: -0.075 },
+        { r: 3.02, tube: 0.018, rot: [0.12, -0.52, 0.22], speed: 0.052 }
+      ];
+
+      const machineRings = ringData.map((data, index) => {
+        const mesh = new THREE.Mesh(
+          new THREE.TorusGeometry(data.r, data.tube, 8, isMobile ? 96 : 180),
+          index === 1 ? machineMetal : machineDark
+        );
+        mesh.rotation.set(...data.rot);
+        mesh.userData.speed = data.speed;
+        mesh.userData.rootName = "machine";
+        machine.add(mesh);
+        return mesh;
+      });
+
+      const segmentCount = isMobile ? 24 : 36;
+      const segmentGeometry = new THREE.BoxGeometry(0.34, 0.115, 0.72);
+      segmentGeometry.translate(0, 0, 0.2);
+      const segments = new THREE.InstancedMesh(segmentGeometry, machineMetal, segmentCount);
+      segments.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      segments.userData.rootName = "machine";
+      machine.add(segments);
+
+      const spikeGeometry = new THREE.ConeGeometry(0.055, 0.48, 6);
+      spikeGeometry.rotateZ(Math.PI / 2);
+      const spikes = new THREE.InstancedMesh(spikeGeometry, machineDark, segmentCount);
+      spikes.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      spikes.userData.rootName = "machine";
+      machine.add(spikes);
+
+      const dummy = new THREE.Object3D();
+      function updateMachineInstances(time) {
+        for (let i = 0; i < segmentCount; i++) {
+          const angle = (i / segmentCount) * Math.PI * 2;
+          const breath = Math.sin(time * 1.45 + i * 0.39);
+          const radius = 2.72 + breath * 0.085;
+          const z = Math.sin(time * 0.7 + i * 0.71) * 0.12;
+
+          dummy.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, z);
+          dummy.rotation.set(0, 0, angle + Math.PI / 2);
+          dummy.scale.set(0.72 + (breath + 1) * 0.14, 1, 1 + (breath + 1) * 0.08);
+          dummy.updateMatrix();
+          segments.setMatrixAt(i, dummy.matrix);
+
+          const spikeRadius = 2.42 + breath * 0.04;
+          dummy.position.set(Math.cos(angle) * spikeRadius, Math.sin(angle) * spikeRadius, z * 0.6);
+          dummy.rotation.set(0, 0, angle);
+          dummy.scale.set(0.8, 0.7 + (breath + 1) * 0.18, 0.8);
+          dummy.updateMatrix();
+          spikes.setMatrixAt(i, dummy.matrix);
+        }
+        segments.instanceMatrix.needsUpdate = true;
+        spikes.instanceMatrix.needsUpdate = true;
+      }
+      updateMachineInstances(0);
+
+      // Iris orgánico.
+      const iris = new THREE.Group();
+      machine.add(iris);
+      const irisPetals = [];
+      for (let i = 0; i < 14; i++) {
+        const pivot = new THREE.Group();
+        pivot.rotation.z = (i / 14) * Math.PI * 2;
+        const petal = new THREE.Mesh(
+          new THREE.BoxGeometry(0.12, 0.82, 0.055),
+          i % 2 ? machineMetal : machineDark
+        );
+        petal.position.y = 1.98;
+        petal.rotation.z = 0.22;
+        petal.userData.rootName = "machine";
+        pivot.add(petal);
+        iris.add(pivot);
+        irisPetals.push(pivot);
+      }
+
+      // ---------- TEXTURAS PROCEDURALES ----------
+      function createMetalMicroTexture() {
+        const size = 512;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const ctx = c.getContext("2d");
+        const image = ctx.createImageData(size, size);
+
+        for (let i = 0; i < image.data.length; i += 4) {
+          const n = 110 + Math.random() * 90;
+          image.data[i] = n;
+          image.data[i + 1] = n;
+          image.data[i + 2] = n;
+          image.data[i + 3] = 255;
+        }
+        ctx.putImageData(image, 0, 0);
+        ctx.globalAlpha = 0.2;
+        for (let i = 0; i < 180; i++) {
+          const y = Math.random() * size;
+          ctx.strokeStyle = Math.random() > 0.5 ? "#fff" : "#000";
+          ctx.lineWidth = Math.random() * 0.8 + 0.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.random() * 80, y);
+          ctx.lineTo(size - Math.random() * 80, y + Math.random() * 2);
+          ctx.stroke();
+        }
+        const texture = new THREE.CanvasTexture(c);
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(2.2, 5.0);
+        texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        return texture;
+      }
+
+      const metalMicro = createMetalMicroTexture();
+
+      // ---------- LLAVE DORADA PBR ----------
+      const key = new THREE.Group();
+      key.position.set(4.15, 0.12, 0.32);
+      key.rotation.set(-0.12, -0.26, 0.18);
+      key.scale.setScalar(0.94);
+      key.userData.rootName = "key";
+      scene.add(key);
+
+      const goldMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xffc84f,
+        metalness: 1,
+        roughness: 0.19,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.12,
+        anisotropy: 0.42,
+        envMapIntensity: 2.15,
+        emissive: 0x5b2600,
+        emissiveIntensity: 0.18,
+        roughnessMap: metalMicro,
+        bumpMap: metalMicro,
+        bumpScale: 0.012
+      });
+
+      const goldDark = new THREE.MeshPhysicalMaterial({
+        color: 0x7d4307,
+        metalness: 1,
+        roughness: 0.31,
+        clearcoat: 0.35,
+        envMapIntensity: 1.7
+      });
+
+      function keyMesh(geometry, material = goldMaterial) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.userData.rootName = "key";
+        key.add(mesh);
+        return mesh;
+      }
+
+      const bow = keyMesh(new THREE.TorusGeometry(0.62, 0.115, 20, 96));
+      bow.position.y = 1.0;
+
+      const innerBow = keyMesh(new THREE.TorusGeometry(0.33, 0.035, 12, 72), goldDark);
+      innerBow.position.y = 1.0;
+
+      const shaft = keyMesh(new THREE.CylinderGeometry(0.115, 0.145, 2.45, 40));
+      shaft.position.y = -0.38;
+
+      const collarTop = keyMesh(new THREE.TorusGeometry(0.18, 0.055, 12, 48));
+      collarTop.rotation.x = Math.PI / 2;
+      collarTop.position.y = 0.26;
+
+      const collarBottom = keyMesh(new THREE.TorusGeometry(0.16, 0.045, 12, 48), goldDark);
+      collarBottom.rotation.x = Math.PI / 2;
+      collarBottom.position.y = -1.26;
+
+      const toothA = keyMesh(new THREE.BoxGeometry(0.58, 0.24, 0.26));
+      toothA.position.set(0.22, -1.48, 0);
+
+      const toothB = keyMesh(new THREE.BoxGeometry(0.36, 0.29, 0.26));
+      toothB.position.set(-0.02, -1.72, 0);
+
+      const toothC = keyMesh(new THREE.BoxGeometry(0.24, 0.23, 0.26), goldDark);
+      toothC.position.set(0.24, -1.9, 0);
+
+      // Runas geométricas: pequeños remaches y halo.
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const stud = keyMesh(new THREE.SphereGeometry(0.025, 10, 8), i % 3 === 0 ? goldDark : goldMaterial);
+        stud.position.set(Math.cos(a) * 0.46, 1.0 + Math.sin(a) * 0.46, 0.108);
+      }
+
+      const keyHalo = keyMesh(
+        new THREE.TorusGeometry(0.92, 0.011, 6, 120),
+        new THREE.MeshBasicMaterial({
+          color: 0xffd45c,
+          transparent: true,
+          opacity: 0.66,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          toneMapped: false
+        })
+      );
+      keyHalo.position.y = 1.0;
+
+      // ---------- DIAMANTE DE TALLA BRILLANTE ----------
+      function createBrilliantGeometry() {
+        const triangles = [];
+        const table = [];
+        const crown = [];
+        const girdleTop = [];
+        const girdleBottom = [];
+        const lower = [];
+
+        function ring(count, radius, y, phase = 0) {
+          const result = [];
+          for (let i = 0; i < count; i++) {
+            const a = phase + (i / count) * Math.PI * 2;
+            result.push(new THREE.Vector3(Math.cos(a) * radius, y, Math.sin(a) * radius));
+          }
+          return result;
+        }
+
+        table.push(...ring(8, 0.39, 0.62, Math.PI / 8));
+        crown.push(...ring(16, 1.0, 0.18, Math.PI / 16));
+        girdleTop.push(...ring(16, 1.035, 0.08, Math.PI / 16));
+        girdleBottom.push(...ring(16, 1.035, 0.01, Math.PI / 16));
+        lower.push(...ring(8, 0.58, -0.56, Math.PI / 8));
+
+        function tri(a, b, c) {
+          triangles.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+        }
+
+        const topCenter = new THREE.Vector3(0, 0.62, 0);
+        for (let i = 0; i < 8; i++) {
+          tri(topCenter, table[i], table[(i + 1) % 8]);
+
+          const c0 = crown[(i * 2) % 16];
+          const c1 = crown[(i * 2 + 1) % 16];
+          const c2 = crown[(i * 2 + 2) % 16];
+          tri(table[i], c0, c1);
+          tri(table[i], c1, table[(i + 1) % 8]);
+          tri(table[(i + 1) % 8], c1, c2);
+        }
+
+        for (let i = 0; i < 16; i++) {
+          const next = (i + 1) % 16;
+          tri(crown[i], girdleTop[i], girdleTop[next]);
+          tri(crown[i], girdleTop[next], crown[next]);
+          tri(girdleTop[i], girdleBottom[i], girdleBottom[next]);
+          tri(girdleTop[i], girdleBottom[next], girdleTop[next]);
+        }
+
+        for (let i = 0; i < 8; i++) {
+          const o0 = girdleBottom[(i * 2) % 16];
+          const o1 = girdleBottom[(i * 2 + 1) % 16];
+          const o2 = girdleBottom[(i * 2 + 2) % 16];
+          const l0 = lower[i];
+          const l1 = lower[(i + 1) % 8];
+          tri(o0, o1, l0);
+          tri(o1, l1, l0);
+          tri(o1, o2, l1);
+        }
+
+        const culet = new THREE.Vector3(0, -1.28, 0);
+        for (let i = 0; i < 8; i++) {
+          tri(lower[i], lower[(i + 1) % 8], culet);
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(triangles, 3));
+        geometry.computeVertexNormals();
+        geometry.computeBoundingSphere();
+        return geometry;
+      }
+
+      const diamondMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xeaffff,
+        metalness: 0,
+        roughness: 0.015,
+        transmission: 1,
+        thickness: 1.7,
+        ior: 2.417,
+        dispersion: 0.48,
+        clearcoat: 1,
+        clearcoatRoughness: 0.015,
+        iridescence: 0.13,
+        iridescenceIOR: 1.3,
+        iridescenceThicknessRange: [90, 260],
+        attenuationColor: new THREE.Color(0xc9fbff),
+        attenuationDistance: 4.5,
+        envMapIntensity: 2.5,
+        side: THREE.DoubleSide
+      });
+
+      const diamond = new THREE.Mesh(createBrilliantGeometry(), diamondMaterial);
+      diamond.position.set(-4.05, 0.22, 0.35);
+      diamond.rotation.set(0.08, 0.18, -0.08);
+      diamond.scale.setScalar(1.12);
+      diamond.userData.rootName = "diamond";
+      scene.add(diamond);
+
+      const diamondWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(diamond.geometry, 14),
+        new THREE.LineBasicMaterial({
+          color: 0xcaffff,
+          transparent: true,
+          opacity: 0.11,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      diamondWire.position.copy(diamond.position);
+      diamondWire.rotation.copy(diamond.rotation);
+      diamondWire.scale.copy(diamond.scale);
+      diamondWire.userData.rootName = "diamond";
+      scene.add(diamondWire);
+
+      // ---------- HALOS Y POLVO LOCAL ----------
+      function createGlowSprite(color, size, opacity = 0.8) {
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+        const ctx = c.getContext("2d");
+        const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        const css = `#${new THREE.Color(color).getHexString()}`;
+        g.addColorStop(0, "rgba(255,255,255,.95)");
+        g.addColorStop(0.05, css);
+        g.addColorStop(0.24, css + "88");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
+        const texture = new THREE.CanvasTexture(c);
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          color,
+          transparent: true,
+          opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          toneMapped: false
+        });
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(size, size, 1);
+        return sprite;
+      }
+
+      const planetGlow = createGlowSprite(0xff003c, 5.8, 0.22);
+      planetGlow.position.set(0, 0, -0.9);
+      scene.add(planetGlow);
+
+      const keyGlow = createGlowSprite(0xffc84f, 3.6, 0.2);
+      keyGlow.position.set(4.15, 0.65, -0.5);
+      scene.add(keyGlow);
+
+      const diamondGlow = createGlowSprite(0x91f9ff, 3.8, 0.18);
+      diamondGlow.position.set(-4.05, 0.25, -0.45);
+      scene.add(diamondGlow);
+
+      function createOrbitDust(center, color, count, radiusMin, radiusMax) {
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3);
+        const phases = new Float32Array(count);
+
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const r = THREE.MathUtils.lerp(radiusMin, radiusMax, Math.random());
+          positions[i * 3] = center.x + Math.cos(a) * r;
+          positions[i * 3 + 1] = center.y + (Math.random() - 0.5) * r * 0.55;
+          positions[i * 3 + 2] = center.z + Math.sin(a) * r * 0.42;
+          phases[i] = Math.random() * Math.PI * 2;
+        }
+
+        geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+
+        const material = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: {
+            uTime: { value: 0 },
+            uColor: { value: new THREE.Color(color) },
+            uPixelRatio: { value: currentDpr }
+          },
+          vertexShader: `
+            attribute float aPhase;
+            uniform float uTime;
+            uniform float uPixelRatio;
+            varying float vAlpha;
+            void main() {
+              vec3 p = position;
+              p.y += sin(uTime * 0.8 + aPhase) * 0.035;
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              vAlpha = 0.45 + 0.55 * sin(uTime * 1.3 + aPhase);
+              gl_PointSize = 1.8 * uPixelRatio * (170.0 / max(1.0, -mv.z));
+              gl_Position = projectionMatrix * mv;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor;
+            varying float vAlpha;
+            void main() {
+              float d = length(gl_PointCoord - 0.5);
+              float a = (1.0-smoothstep(0.0, 0.5, d)) * vAlpha;
+              gl_FragColor = vec4(uColor, a);
+            }
+          `
+        });
+
+        const points = new THREE.Points(geometry, material);
+        points.userData.material = material;
+        return points;
+      }
+
+      const keyDust = createOrbitDust(new THREE.Vector3(0, 0, 0), 0xffd45c, isMobile ? 90 : 180, 1.05, 1.85);
+      const diamondDust = createOrbitDust(new THREE.Vector3(0, 0, 0), 0x9dfaff, isMobile ? 90 : 180, 1.0, 1.8);
+      scene.add(keyDust, diamondDust);
+
+      // MUSIC: independent scene roots, docking in screen space, no camera jumps.
+      const planetRoot = new THREE.Group(), diamondRoot = new THREE.Group(), machineRoot = new THREE.Group(), keyRoot = new THREE.Group();
+      scene.add(planetRoot, diamondRoot, machineRoot, keyRoot);
+      planetRoot.add(planet, atmosphere, planetGlow);
+      diamondRoot.add(diamond, diamondWire, diamondGlow, diamondDust);
+      keyRoot.add(key, keyGlow, keyDust);
+      machineRoot.add(machine);
+      diamond.position.set(0,.22,.35); diamondWire.position.copy(diamond.position);
+      diamondGlow.position.set(0,.25,-.45);
+      key.position.set(0,.12,.32); keyGlow.position.set(0,.65,-.5);
+      const mouse = new THREE.Vector2(), mouseSmooth = new THREE.Vector2();
+      const temp = new THREE.Vector3(), direction = new THREE.Vector3();
+      const anchors = [
+        {root:diamondRoot, id:'diamond', radius:2.1, from:[.19,.46]},
+        {root:machineRoot, id:'machine', radius:2.35, from:[.51,.64]},
+        {root:keyRoot, id:'key', radius:2.15, from:[.82,.38]}
+      ];
+      const planetAnchor = document.getElementById('planetAnchor');
+      const dock = document.getElementById('relicDock');
+      let activeFocus = 'all';
+      function setFocus(name) { activeFocus = name; }
+      document.addEventListener('music-focus', e => setFocus(e.detail));
+      addEventListener('pointermove', e=> {mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);}, {passive:true});
+      function worldAt(x,y,z=0) {
+        temp.set(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(camera);
+        direction.copy(temp).sub(camera.position);
+        return temp.copy(camera.position).addScaledVector(direction,(z-camera.position.z)/direction.z);
+      }
+      function worldPerPixel(z=0) {return 2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*(camera.position.z-z)/innerHeight;}
+      let layoutDirty = true, layout;
+      function measure(){
+        layout = {p:planetAnchor.getBoundingClientRect(), nodes:anchors.map(a=>document.querySelector(`[data-relic="${a.id}"] .model-space`).getBoundingClientRect())};
+        layoutDirty=false;
+      }
+      addEventListener('resize',()=>{layoutDirty=true},{passive:true});
+      new ResizeObserver(()=>{layoutDirty=true}).observe(dock);
+      const arrival = performance.now();
+      function updateComposition(time,now,motion){
+        if(layoutDirty || !layout) measure();
+        const p=layout.p;
+        const focusScale=activeFocus==='planet'?1.13:1;
+        planetRoot.position.copy(worldAt(p.left+p.width/2+mouseSmooth.x*9*motion,p.top+p.height/2-mouseSmooth.y*6*motion));
+        planetRoot.scale.lerp(temp.setScalar(Math.min(p.width,p.height)*worldPerPixel()/3.56*focusScale),.1);
+        const raw = reducedMotion?1:THREE.MathUtils.clamp((now-arrival-300)/2600,0,1);
+        const eased=1-Math.pow(1-raw,4);
+        anchors.forEach((a,i)=>{
+          const r=layout.nodes[i];
+          const step= reducedMotion?1:THREE.MathUtils.clamp((now-arrival-300-i*160)/2400,0,1);
+          const u=1-Math.pow(1-step,4);
+          const tx=r.left+r.width/2,ty=r.top+r.height/2;
+          const x=THREE.MathUtils.lerp(innerWidth*a.from[0],tx,u);
+          const y=THREE.MathUtils.lerp(innerHeight*a.from[1],ty,u)-Math.sin(Math.PI*u)*45+Math.sin(time*1.1+i)*2.3*motion;
+          a.root.position.copy(worldAt(x,y,.5));
+          const size=THREE.MathUtils.lerp(Math.min(innerWidth,innerHeight)*.22,r.width*.83,u);
+          a.root.scale.setScalar(size*worldPerPixel(.5)/(2*a.radius)*(activeFocus===a.id?1.12:1));
+        });
+        document.body.classList.toggle('docked',raw>=1);
+      }
+
+      // ---------- AUDIO PROCEDURAL ----------
+      let audioContext = null;
+      let audioNodes = null;
+      let audioEnabled = false;
+      const audioBtn = document.getElementById("audioBtn");
+      const audioWave = document.getElementById("audioWave");
+
+      async function toggleAudio() {
+        if (!audioContext) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          audioContext = new AudioCtx();
+
+          const master = audioContext.createGain();
+          master.gain.value = 0.0001;
+          master.connect(audioContext.destination);
+
+          const filter = audioContext.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 420;
+          filter.Q.value = 1.4;
+          filter.connect(master);
+
+          const oscA = audioContext.createOscillator();
+          const oscB = audioContext.createOscillator();
+          oscA.type = "sine";
+          oscB.type = "triangle";
+          oscA.frequency.value = 55;
+          oscB.frequency.value = 82.41;
+
+          const gainA = audioContext.createGain();
+          const gainB = audioContext.createGain();
+          gainA.gain.value = 0.65;
+          gainB.gain.value = 0.13;
+
+          oscA.connect(gainA).connect(filter);
+          oscB.connect(gainB).connect(filter);
+
+          const lfo = audioContext.createOscillator();
+          const lfoGain = audioContext.createGain();
+          lfo.frequency.value = 0.16;
+          lfoGain.gain.value = 60;
+          lfo.connect(lfoGain).connect(filter.frequency);
+
+          oscA.start();
+          oscB.start();
+          lfo.start();
+          audioNodes = { master, filter, oscA, oscB, lfo };
+        }
+
+        await audioContext.resume();
+        audioEnabled = !audioEnabled;
+        audioNodes.master.gain.cancelScheduledValues(audioContext.currentTime);
+        audioNodes.master.gain.exponentialRampToValueAtTime(
+          audioEnabled ? 0.018 : 0.0001,
+          audioContext.currentTime + 0.6
+        );
+        audioBtn.style.color = audioEnabled ? "#ff406c" : "";
+        audioWave.style.display = audioEnabled ? "" : "none";
+        audioBtn.setAttribute("aria-label", audioEnabled ? "Desactivar audio ambiental" : "Activar audio ambiental");
+      }
+
+      audioBtn.addEventListener("click", toggleAudio);
+
+      // ---------- CALIDAD / PANTALLA COMPLETA ----------
+      const qualityBtn = document.getElementById("qualityBtn");
+      const qualityOrder = ["auto", "eco", "ultra"];
+
+      function applyQuality() {
+        currentDpr = desiredPixelRatio();
+        renderer.setPixelRatio(currentDpr);
+        if (composer.setPixelRatio) composer.setPixelRatio(currentDpr);
+        renderer.setSize(innerWidth, innerHeight, false);
+        composer.setSize(innerWidth, innerHeight);
+
+        stars.material.uniforms.uPixelRatio.value = currentDpr;
+        keyDust.material.uniforms.uPixelRatio.value = currentDpr;
+        diamondDust.material.uniforms.uPixelRatio.value = currentDpr;
+        cinematicPass.uniforms.uResolution.value.set(innerWidth * currentDpr, innerHeight * currentDpr);
+
+        bloomPass.strength = qualityMode === "eco" ? 0.22 : qualityMode === "ultra" ? 0.52 : (isMobile ? 0.30 : 0.42);
+        cinematicPass.uniforms.uGrain.value = qualityMode === "eco" ? 0.02 : 0.035;
+        qualityBtn.title = `Calidad: ${qualityMode.toUpperCase()}`; qualityBtn.textContent=qualityMode.toUpperCase();
+      }
+
+      qualityBtn.addEventListener("click", () => {
+        const next = (qualityOrder.indexOf(qualityMode) + 1) % qualityOrder.length;
+        qualityMode = qualityOrder[next];
+        applyQuality();
+      });
+
+      // ---------- RESIZE ----------
+      function onResize() {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        applyQuality();
+      }
+      addEventListener("resize", onResize, { passive: true });
+
+      // Actual renderer telemetry, no simulated GPU usage.
+      let frameCount=0, fpsTime=performance.now();
+      const fpsValue=document.getElementById('fpsValue');
+      function updateTelemetry(now){
+        frameCount++;
+        if(now-fpsTime>1200){fpsValue.textContent=Math.round(frameCount*1000/(now-fpsTime))+' FPS';frameCount=0;fpsTime=now;}
+      }
+      const boot=document.getElementById('boot');
+      let firstFrame=true;
+      let paused=false, frozenTime=0;
+      document.addEventListener('music-motion',e=>{paused=e.detail;});
+
+      // ---------- CICLO DE VIDA ----------
+      let pageVisible = true;
+      document.addEventListener("visibilitychange", () => {
+        pageVisible = !document.hidden;
+        if (pageVisible) clock.getDelta();
+      });
+
+      function animate(nowMs) {
+        if(!pageVisible) return;
+        const elapsed=clock.getElapsedTime();
+        if(!paused) frozenTime=elapsed;
+        const time=frozenTime;
+        const motion=(reducedMotion||paused)?0:1;
+        mouseSmooth.lerp(mouse,.055);
+        camera.lookAt(0,0,0);
+        camera.updateMatrixWorld();
+        updateComposition(time,nowMs,motion);
+
+        nebula.rotation.y = time * 0.0035 * motion;
+        stars.rotation.y = time * 0.004 * motion;
+        stars.rotation.x = Math.sin(time * 0.09) * 0.015;
+
+        nebulaUniforms.uTime.value = time;
+        stars.material.uniforms.uTime.value = time;
+        planetUniforms.uTime.value = time;
+        atmosphere.material.uniforms.uTime.value = time;
+        atmosphere.scale.setScalar(1 + Math.sin(time * 1.35) * 0.006 * motion);
+
+        planet.rotation.y = time * 0.075 * motion;
+        planet.rotation.z = Math.sin(time * 0.16) * 0.05;
+        planet.position.y = Math.sin(time * 0.72) * 0.035 * motion;
+
+        machine.rotation.z = time * 0.018 * motion;
+        machine.rotation.y = Math.sin(time * 0.25) * 0.08;
+        machineRings.forEach((ring, index) => {
+          ring.rotation.z += ring.userData.speed * 0.004 * motion;
+          ring.material.emissiveIntensity = 1.15 + Math.sin(time * 1.55 + index) * 0.5;
+        });
+        updateMachineInstances(time * motion);
+        irisPetals.forEach((petal, index) => {
+          petal.rotation.z = (index / irisPetals.length) * Math.PI * 2 +
+            Math.sin(time * 1.25 + index * 0.31) * 0.035 * motion;
+        });
+
+        key.rotation.y = -0.26 + Math.sin(time * 0.58) * 0.2 * motion;
+        key.rotation.x = -0.12 + Math.sin(time * 0.41) * 0.05 * motion;
+        key.position.y = 0.12 + Math.sin(time * 0.76) * 0.09 * motion;
+        keyHalo.rotation.z = time * 0.44 * motion;
+        goldMaterial.emissiveIntensity = 0.14 + (Math.sin(time * 1.8) * 0.5 + 0.5) * 0.12;
+
+        diamond.rotation.y = 0.18 + time * 0.18 * motion;
+        diamond.rotation.x = 0.08 + Math.sin(time * 0.55) * 0.12 * motion;
+        diamond.position.y = 0.22 + Math.sin(time * 0.91) * 0.1 * motion;
+        diamondWire.rotation.copy(diamond.rotation);
+        diamondWire.position.copy(diamond.position);
+        diamondMaterial.iridescence = 0.08 + (Math.sin(time * 0.7) * 0.5 + 0.5) * 0.12;
+
+        keyDust.rotation.y = time * 0.07 * motion;
+        diamondDust.rotation.y = -time * 0.08 * motion;
+        keyDust.material.uniforms.uTime.value = time;
+        diamondDust.material.uniforms.uTime.value = time;
+
+        const pulse = 0.9 + Math.sin(time * 1.48) * 0.11;
+        redLight.intensity = 14 + pulse * 4;
+        planetGlow.material.opacity = 0.16 + pulse * 0.055;
+        keyGlow.material.opacity = 0.17 + Math.sin(time * 1.2) * 0.035;
+        diamondGlow.material.opacity = 0.14 + Math.sin(time * 1.65) * 0.035;
+
+        cinematicPass.uniforms.uTime.value = time;
+
+        updateTelemetry(nowMs);
+        composer.render();
+        if(firstFrame){firstFrame=false;document.body.classList.add('engine-live');document.getElementById('status').textContent='WEBGL LIVE';document.getElementById('audioBtn').disabled=false;document.getElementById('qualityBtn').disabled=false;document.getElementById('fatal').classList.remove('show');boot.classList.add('done');}
+      }
+      renderer.setAnimationLoop(animate);
+      applyQuality();
+
+      // Liberación básica al abandonar la página.
+      addEventListener("pagehide", () => {
+        renderer.setAnimationLoop(null);
+        geometryDispose(scene);
+        composer.dispose?.();
+        renderer.dispose();
+        environmentTarget.dispose();
+        metalMicro.dispose();
+      }, { once: true });
+
+      function geometryDispose(root) {
+        root.traverse((object) => {
+          object.geometry?.dispose?.();
+          if (Array.isArray(object.material)) object.material.forEach((m) => m.dispose?.());
+          else object.material?.dispose?.();
+        });
+      }
+
+    } catch (error) {
+      fail(error);
+    }
+  </script><noscript><style>#ui{display:none}body{overflow:auto}.js-required{position:relative;z-index:20;margin:24px;padding:20px;background:#100713e8;border:1px solid #673345;border-radius:12px}.js-required a{display:block;padding:9px;color:#fff}</style><section class="js-required"><h1>BELENTANI</h1><p>Activa JavaScript para explorar ZION.</p><a href="https://open.spotify.com/artist/2bU5Ir70YHHuUnq2f3WCYl">Spotify</a><a href="https://music.apple.com/es/artist/belentani/1522171354">Apple Music</a><a href="https://www.youtube.com/@belentani">YouTube</a></section></noscript></body></html>
