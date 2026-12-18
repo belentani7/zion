@@ -450,6 +450,12 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || 620;
     const dpr = resolvePixelRatio(isSoftwareGl);
+    // Never force ultra resolution on integrated or software GPUs.
+    const maxDpr = Math.max(0.5, Math.min(dpr, 2));
+    const minDpr = Math.min(maxDpr, 0.65);
+    let effectiveDpr = maxDpr;
+    let viewWidth = width;
+    let viewHeight = height;
 
     const renderer = new THREE.WebGLRenderer({
       canvas,
@@ -458,7 +464,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
       powerPreference: 'high-performance',
       preserveDrawingBuffer: true,
     });
-    renderer.setPixelRatio(dpr);
+    renderer.setPixelRatio(effectiveDpr);
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -532,7 +538,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
             float g = texture2D(tDiffuse, vUv).g;
             float b = texture2D(tDiffuse, vUv - shift).b;
             vec3 col = vec3(r, g, b);
-            float vig = smoothstep(0.9, 0.18, r2 * 0.85);
+            float vig = 1.0 - smoothstep(0.18, 0.9, r2 * 0.85);
             col *= mix(0.62, 1.0, vig) * uReveal;
             gl_FragColor = vec4(col, 1.0);
           }
@@ -1277,6 +1283,8 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
         const h = Math.max(1, entry.contentRect.height);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        viewWidth = w;
+        viewHeight = h;
         renderer.setSize(w, h, false);
         composer?.setSize(w, h);
       }
@@ -1314,6 +1322,33 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
     let pollId = 0;
     let disposed = false;
     let paused = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+    let previousFrame = 0;
+    let frameAverage = 16.7;
+    let frameSamples = 0;
+    let lastResolutionChange = 0;
+    // A conservative governor uses observed frame intervals, not a fictional GPU score.
+    // Hysteresis prevents visible quality oscillation and frequent render-target reallocation.
+    const updateResolution = (now: number) => {
+      if (previousFrame > 0) {
+        const interval = now - previousFrame;
+        if (interval > 0 && interval < 250) {
+          frameAverage = frameAverage * 0.94 + interval * 0.06;
+          frameSamples++;
+        }
+      }
+      previousFrame = now;
+      if (isSoftwareGl || paramsRef.current.qualityMode !== 'auto' || frameSamples < 90 || now - lastResolutionChange < 3500) return;
+      const next = frameAverage > 27 ? Math.max(minDpr, effectiveDpr * 0.85)
+        : frameAverage < 17.5 ? Math.min(maxDpr, effectiveDpr + 0.1) : effectiveDpr;
+      if (Math.abs(next - effectiveDpr) < 0.04) return;
+      effectiveDpr = next;
+      lastResolutionChange = now;
+      frameSamples = 0;
+      renderer.setPixelRatio(effectiveDpr);
+      renderer.setSize(viewWidth, viewHeight, false);
+      composer?.setPixelRatio(effectiveDpr);
+      composer?.setSize(viewWidth, viewHeight);
+    };
 
     const afterDraw = (cb: () => void) => {
       if (disposed) return;
@@ -1348,6 +1383,7 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
 
     const renderFrame = () => {
       if (disposed || paused) return;
+      updateResolution(performance.now());
 
       const delta = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
@@ -1643,6 +1679,8 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
         return;
       }
       clock.getDelta();
+      previousFrame = 0;
+      frameSamples = 0;
       afterDraw(renderFrame);
     });
 
@@ -1657,6 +1695,8 @@ export const OmegaCosmosCanvas: React.FC<OmegaCosmosCanvasProps> = ({
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
+      bloomPass?.dispose();
+      cinematicPass?.dispose();
       composer?.dispose();
       envTarget.dispose();
       metalMicro.dispose();
