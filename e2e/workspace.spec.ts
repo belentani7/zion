@@ -302,3 +302,28 @@ test.describe('contrato del servidor', () => {
     await page.goto('/');
   });
 });
+
+
+test.describe('BELENTANI SHIELD — production exposure boundary', () => {
+  test('private source paths are not served or rewritten to the shell', async ({ request }) => {
+    for (const path of ['/.env', '/%2eenv.local', '/.git/config', '/server.ts', '/package.json', '/assets/unknown.js.map', '/assets/private.pem']) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(404);
+      expect(response.headers()['cache-control']).toContain('no-store');
+    }
+  });
+
+  test('compiled browser scripts remain accessible without source map references', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+    const urls = [...new Set([...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.js)"/g)].map(match => match[1]))];
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      const response = await request.get(url);
+      expect(response.status()).toBe(200);
+      expect(await response.text()).not.toMatch(/(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/);
+      expect((await request.get(url + '.map')).status()).toBe(404);
+    }
+    const invalid = await request.post('/api/lore', { data: { query: '' } });
+    expect(invalid.headers()['cache-control']).toContain('no-store');
+  });
+});

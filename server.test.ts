@@ -201,6 +201,7 @@ describe('POST /api/lore — upstream error mapping (decision table)', () => {
     const result = await postLore({ query: 'hola' });
     expect(result.status).toBe(expectedStatus);
     expect(result.body.code).toMatch(/UPSTREAM/);
+    expect(JSON.stringify(result.body)).not.toContain(error.message);
   });
 
   it('never leaks the upstream detail on 5xx (P4 ERROR LEAKAGE)', async () => {

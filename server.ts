@@ -188,6 +188,31 @@ export function createApp(): Express {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '64kb' }));
   app.use(securityHeaders);
+  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
+  // Deny source and credential paths before static serving and the SPA fallback.
+  // This is a production exposure boundary, not a restriction on browser tools.
+  if (IS_PROD) {
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      let pathname: string;
+      try { pathname = decodeURIComponent(req.path); }
+      catch { res.status(400).end(); return; }
+      const segments = pathname.split(/[\\/]/).filter(Boolean);
+      const blocked = segments.some(segment =>
+        /^(?:\.env(?:\..*)?|\.git|\.npmrc|\.netrc|id_rsa|id_ed25519|package(?:-lock)?\.json|tsconfig(?:\..+)?\.json|server\.ts)$/i.test(segment) ||
+        /\.(?:map|pem|p12|pfx|key|keystore|sql|bak|tsx|ts|mts|cts)$/i.test(segment)
+      );
+      if (blocked) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(404).end();
+        return;
+      }
+      next();
+    });
+  }
 
   const limitMax = rateLimitMax();
   const loreLimiter = createRateLimiter({ windowMs: RATE_LIMIT_WINDOW_MS, max: limitMax });
@@ -317,12 +342,11 @@ export function createApp(): Express {
       log('error', 'lore.upstream_error', {
         status,
         durationMs: Date.now() - startedAt,
-        message,
-        stack: err instanceof Error ? err.stack : undefined,
+        category: status === 504 ? 'timeout' : 'provider_failure',
       });
 
       res.status(status).json({
-        error: status >= 500 ? 'El núcleo no pudo responder. Inténtalo de nuevo.' : message,
+        error: status === 429 ? 'El núcleo está temporalmente saturado.' : status === 403 ? 'El proveedor rechazó la consulta.' : 'El núcleo no pudo responder. Inténtalo de nuevo.',
         code: status === 504 ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_GEMINI_ERROR',
       });
     }
