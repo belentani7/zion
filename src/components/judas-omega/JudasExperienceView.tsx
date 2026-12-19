@@ -100,10 +100,12 @@ export const JudasExperienceView: React.FC<JudasExperienceViewProps> = ({ lang }
       bins: new Uint8Array(64),
     };
     let rafId = 0;
-    let start = performance.now();
+    let lastDraw = 0;
 
-    const draw = () => {
-      const t = (performance.now() - start) / 1000;
+    const draw = (now: number) => {
+      if (document.hidden) return;
+      if (now - lastDraw < 32) { rafId = window.requestAnimationFrame(draw); return; }
+      lastDraw = now;
       audioEngine.readTelemetry(telemetry);
       const w = canvas.width;
       const h = canvas.height;
@@ -124,8 +126,7 @@ export const JudasExperienceView: React.FC<JudasExperienceViewProps> = ({ lang }
       for (let i = 0; i < bars; i++) {
         const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
         const binVal = telemetry.bins[i % telemetry.bins.length] / 255;
-        const synthWave = droneActive || beatActive ? Math.sin(t * 4 + i * 0.35) * 0.14 + 0.14 : 0.04;
-        const mag = Math.max(binVal, synthWave);
+        const mag = binVal;
         const rInner = 46;
         const rOuter = rInner + 12 + mag * 42;
 
@@ -141,8 +142,13 @@ export const JudasExperienceView: React.FC<JudasExperienceViewProps> = ({ lang }
       rafId = window.requestAnimationFrame(draw);
     };
 
-    rafId = window.requestAnimationFrame(draw);
-    return () => window.cancelAnimationFrame(rafId);
+    const visibility = () => {
+      window.cancelAnimationFrame(rafId);
+      if (!document.hidden) { lastDraw = 0; rafId = window.requestAnimationFrame(draw); }
+    };
+    document.addEventListener('visibilitychange', visibility);
+    visibility();
+    return () => { window.cancelAnimationFrame(rafId); document.removeEventListener('visibilitychange', visibility); };
   }, [audioEngine, beatActive, droneActive, unlockedGems.length]);
 
   const handleToggleGem = (idx: number) => {
@@ -190,7 +196,7 @@ export const JudasExperienceView: React.FC<JudasExperienceViewProps> = ({ lang }
   const handleFocusInStage = (focus: CosmosFocusId) => {
     setFocusPreset(focus);
     setExternalFocusSeq((s) => s + 1);
-    heroStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    heroStageRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
 
   const allGalaxies = useMemo(() => {
@@ -270,6 +276,14 @@ export const JudasExperienceView: React.FC<JudasExperienceViewProps> = ({ lang }
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
+            <label className="flex flex-col gap-1 w-full text-[11px] font-mono text-zinc-300">
+              {({es:'Todos los destinos',en:'All destinations',pt:'Todos os destinos',ca:'Totes les destinacions'} as Record<string,string>)[lang]}
+              <select aria-label={({es:'Seleccionar destino',en:'Select destination',pt:'Selecionar destino',ca:'Seleccionar destinació'} as Record<string,string>)[lang]} value={selectedNodeIndex}
+                onChange={(event) => { setSelectedNodeIndex(Number(event.target.value)); handleFocusInStage('galaxy'); }}
+                className="max-w-full w-full rounded-md border border-rose-500/40 bg-black text-zinc-100 p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300">
+                {VIAJE3D_NODES.map((node, idx) => <option key={idx} value={idx}>{String(idx + 1).padStart(2, '0')} · {node.name}</option>)}
+              </select>
+            </label>
             {VIAJE3D_NODES.slice(0, 8).map((n, idx) => (
               <button
                 key={n.name}
@@ -431,7 +445,7 @@ export const JudasExperienceView: React.FC<JudasExperienceViewProps> = ({ lang }
               setSelectedNodeIndex(idx);
               setFocusPreset('galaxy');
               setExternalFocusSeq((s) => s + 1);
-              heroStageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              heroStageRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
             }}
           />
         </div>
