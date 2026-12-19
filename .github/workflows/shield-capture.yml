@@ -1,0 +1,62 @@
+name: Shield capture benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/shield-capture.yml'
+      - 'scripts/shield-capture-report.mjs'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Capture local production build with SingleFile
+        shell: bash
+        run: |
+          set -euo pipefail
+          NODE_ENV=production PORT=4173 node server.ts > /tmp/shield-server.log 2>&1 &
+          server_pid=$!
+          capture_dir=$(mktemp -d)
+          trap 'kill "$server_pid" 2>/dev/null || true; rm -rf "$capture_dir"' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/api/health >/dev/null
+          npm exec --yes --package=single-file-cli@2.38.2 -- single-file --version
+          npm exec --yes --package=single-file-cli@2.38.2 -- single-file --help > "$capture_dir/help.txt"
+          browser=$(node --input-type=module -e "import { chromium } from '@playwright/test'; console.log(chromium.executablePath())")
+          capture() {
+            npm exec --yes --package=single-file-cli@2.38.2 -- single-file http://127.0.0.1:4173/ "$1" --browser-executable-path="$browser" --browser-arg=--enable-unsafe-swiftshader "${@:2}"
+            test -s "$1"
+          }
+          capture "$capture_dir/default.html"
+          if grep -q -- '--block-scripts' "$capture_dir/help.txt"; then
+            capture "$capture_dir/scripts-retained.html" --block-scripts=false
+          elif grep -q -- '--remove-scripts' "$capture_dir/help.txt"; then
+            capture "$capture_dir/scripts-retained.html" --remove-scripts=false
+          else
+            echo "SingleFile CLI has no recognized script-retention switch" >&2
+            exit 1
+          fi
+          node scripts/shield-capture-report.mjs "$capture_dir/default.html" "$capture_dir/scripts-retained.html"
+      - name: Store metrics only
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-capture-report
+          path: shield-capture-report.json
+          if-no-files-found: error
+          retention-days: 7
