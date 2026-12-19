@@ -1,6 +1,6 @@
 // BELENTANI SHIELD — release gate, not DRM.
 import { readdir, lstat, readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
-import { join, resolve, basename, relative } from 'node:path';
+import { join, resolve, basename, relative, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
@@ -27,10 +27,13 @@ async function audit(roots) {
     }
     if (!stat.isFile()) { issues.push([label, 'unexpected file type']); return; }
     count++; bytes += stat.size;
-    if (!textExt.test(name)) return;
-    const value = await readFile(file, 'utf8');
+    if (!textExt.test(name) && extname(name)) return;
+    const raw = await readFile(file);
+    // Extensionless exported HTML/JS is also a public artifact. Skip binary media.
+    if (!textExt.test(name) && raw.subarray(0, 8192).includes(0)) return;
+    const value = raw.toString('utf8');
     for (const [kind, pattern] of signatures) if (pattern.test(value)) issues.push([label, kind]);
-    if (/\.html?$/i.test(name)) inlineScripts += (value.match(/<script\b(?![^>]*\bsrc\s*=)[^>]*>/gi) || []).length;
+    if (/\.html?$/i.test(name) || !extname(name) && /<html\b|<!doctype\s+html/i.test(value)) inlineScripts += (value.match(/<script\b(?![^>]*\bsrc\s*=)[^>]*>/gi) || []).length;
   }
   for (const input of roots) {
     const optional = input.startsWith('?'), root = resolve(optional ? input.slice(1) : input);
@@ -57,6 +60,12 @@ async function selfTest() {
     await writeFile(join(dir, 'assets', 'leak.js'), '//# sourceMappingURL=data:application/json;base64,e30=');
     result = await audit([dir]);
     assert.equal(result.issues.length, 3);
+    await writeFile(join(dir, 'assets', 'extensionless-export'), '<html><script>window.scene=1;</script></html>');
+    result = await audit([dir]);
+    assert.equal(result.inlineScripts, 2);
+    await writeFile(join(dir, 'assets', 'extensionless-export'), '//# sourceMappingURL=data:application/json;base64,e30=');
+    assert.equal((await audit([dir])).issues.length, 4);
+    await rm(join(dir, 'assets', 'extensionless-export'));
     await rm(join(dir, '.env.local'));
     await rm(join(dir, 'assets', 'scene.js.map'));
     await rm(join(dir, 'assets', 'leak.js'));

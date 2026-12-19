@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/shield-capture.yml'
       - 'scripts/shield-capture-report.mjs'
+      - 'scripts/shield-audit.mjs'
 permissions:
   contents: read
 jobs:
@@ -52,7 +53,7 @@ jobs:
             echo "SingleFile CLI has no recognized script-retention switch" >&2
             exit 1
           fi
-          node scripts/shield-capture-report.mjs "$capture_dir/default.html" "$capture_dir/scripts-retained.html"
+          SHIELD_BASELINE_URL=http://127.0.0.1:4173/ node scripts/shield-capture-report.mjs "$capture_dir/default.html" "$capture_dir/scripts-retained.html"
       - name: Store metrics only
         uses: actions/upload-artifact@v4
         with:
