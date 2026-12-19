@@ -35,6 +35,11 @@ export default defineConfig({
     allowedHosts: true
   },
   build: {
+    // BELENTANI SHIELD: production output, not original source.
+    sourcemap: false,
+    minify: true,
+    cssCodeSplit: true,
+    assetsInlineLimit: 0,
     // Same target as tsconfig.json ("target": "ES2022"): no down-levelling of
     // syntax the browsers that support WebGL2 already implement.
     target: 'es2022',
