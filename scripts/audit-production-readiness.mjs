@@ -55,8 +55,9 @@ const SECRET_PATTERNS = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
 ];
 
+// Conventional Commits permits project-defined types, including security.
 const CONVENTIONAL_RE =
-  /^(feat|fix|chore|docs|refactor|perf|test|build|ci|style|revert)(\([^)]+\))?!?:\s\S/;
+  /^(feat|fix|chore|docs|refactor|perf|test|build|ci|style|revert|security)(\([^)]+\))?!?:\s\S/;
 
 function parseArgs(argv) {
   const options = { level: 2, runChecks: false, url: null, json: false, quiet: false };
@@ -200,7 +201,7 @@ const CRITERIA = [
   {
     id: 3,
     category: 'Repo & Git',
-    name: 'Commits convencionales (feat:, fix:, chore:, docs:)',
+    name: 'Commits convencionales (feat:, fix:, chore:, docs:, security:)',
     verification: 'git log --oneline',
     severity: 'Alto',
     level: 1,
