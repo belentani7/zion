@@ -202,3 +202,131 @@ jobs:
 
       - name: Resumen
         run: echo "Audit ejecutado sobre $(git ls-files | wc -l) ficheros."
+
+  pages_build:
+    name: Verify the compiled ZION Pages edition
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [quality, e2e, hygiene]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Compile static edition at the existing /zion/ URL
+        run: |
+          npm exec -- tsc --noEmit
+          npm exec -- vite build --mode pages --base=/zion/
+          node scripts/shield-audit.mjs --self-test dist
+      - name: Python checks the compiled entry and local asset paths
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit, unquote
+          root = Path('dist').resolve()
+          class Entry(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.modules = 0
+                  self.assets = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'script' and a.get('src'):
+                      self.modules += a.get('type') == 'module'
+                      self.assets.append(a['src'])
+                  if tag == 'link' and a.get('rel') in ('stylesheet', 'modulepreload') and a.get('href'):
+                      self.assets.append(a['href'])
+          p = Entry()
+          p.feed((root / 'index.html').read_text(encoding='utf-8'))
+          assert p.modules, 'No compiled module entry'
+          checked = 0
+          for value in p.assets:
+              url = urlsplit(value)
+              if url.scheme or url.netloc:
+                  continue
+              assert url.path.startswith('/zion/'), 'Incorrect Pages base: ' + value
+              local = (root / unquote(url.path.removeprefix('/zion/'))).resolve()
+              assert local.is_relative_to(root) and local.is_file(), 'Missing compiled asset: ' + value
+              assert local.suffix not in ('.tsx', '.ts', '.map'), 'Source reference: ' + value
+              checked += 1
+          assert checked, 'No local assets verified'
+          assert (root / 'assets/aistudio/omega-artist-original.html').is_file(), 'Original portal missing'
+          print('Verified compiled entry and', checked, 'local assets')
+          PY
+      - name: Real static browser smoke at /zion/
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx playwright install --with-deps chromium
+          site="$(mktemp -d)"
+          cp -R dist "$site/zion"
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory "$site" > "$site/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; rm -rf "$site"' EXIT
+          for n in {1..30}; do curl -fsS http://127.0.0.1:4174/zion/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { chromium } from 'playwright';
+          const origin = 'http://127.0.0.1:4174';
+          const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+          try {
+            const page = await browser.newPage({ reducedMotion: 'reduce' });
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            page.on('response', r => {
+              if (r.url().startsWith(origin) && r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url());
+            });
+            await page.route('**/*', route => route.request().url().startsWith(origin) ? route.continue() : route.abort());
+            await page.goto(origin + '/zion/', { waitUntil: 'domcontentloaded' });
+            await page.locator('nav').waitFor({ state: 'visible', timeout: 30000 });
+            await page.locator('[data-zion-static-pages="true"]').waitFor({ state: 'visible', timeout: 30000 });
+            const portal = page.getByRole('link', { name: /OMEGA 3D/i });
+            assert.equal(await portal.getAttribute('href'), '/zion/assets/aistudio/omega-artist-original.html');
+            assert.equal((await page.request.get(origin + '/zion/assets/aistudio/omega-artist-original.html')).status(), 200);
+            const command = page.locator('[data-char-command]');
+            await command.fill('nodes');
+            await command.press('Enter');
+            await page.getByText(/44 planetas sincronizados/).waitFor({ timeout: 30000 });
+            for (const name of ['OMEGA-PRIME','Visual Engine 3D','Protocolo SDD Maestro','Checklist Producción','Hub del Workspace','Judas OMEGA']) {
+              await page.getByRole('button', { name, exact: true }).click();
+              await page.locator('[data-app-loading]').waitFor({ state: 'detached', timeout: 30000 });
+              assert.ok((await page.locator('#main-content').innerText()).trim().length);
+            }
+            assert.deepEqual(errors, []);
+            console.log('ZION static browser smoke PASS: local terminal, portal and all six views');
+          } finally {
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  pages_deploy:
+    name: Publish verified ZION artifact
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: pages_build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reject stale commits and wrong publishing mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/${{ github.repository }}/branches/main --jq .commit.sha)" = "$GITHUB_SHA"
+          test "$(gh api repos/${{ github.repository }}/pages --jq .build_type)" = workflow
+      - id: deployment
+        uses: actions/deploy-pages@v4

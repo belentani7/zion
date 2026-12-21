@@ -10,6 +10,14 @@ import {
 import { Audio432Engine } from './Audio432Engine';
 import { Sparkles, Terminal } from 'lucide-react';
 
+const STATIC_PAGES = import.meta.env.MODE === 'pages';
+const STATIC_NOTICE: Record<Language, string> = {
+  es: 'Edición estática: el núcleo de IA remota no está disponible. Los comandos locales siguen activos: help, char+, tracks, nodes, nodo, tarot y omega.',
+  pt: 'Edição estática: a IA remota não está disponível. Os comandos locais continuam ativos: help, char+, tracks, nodes, nodo, tarot e omega.',
+  en: 'Static edition: remote AI is unavailable. Local commands remain active: help, char+, tracks, nodes, nodo, tarot and omega.',
+  ca: 'Edició estàtica: la IA remota no està disponible. Les ordres locals continuen actives: help, char+, tracks, nodes, nodo, tarot i omega.',
+};
+
 interface LogEntry {
   id: string;
   type: 'input' | 'output' | 'system' | 'error';
@@ -42,7 +50,7 @@ export const TerminalCharPlus: React.FC<TerminalCharPlusProps> = ({
     {
       id: 'init-2',
       type: 'system',
-      text: "Ejecuta 'help', 'char+ <entidad>' (belentani, judas, san-pedro, duck, thiago) o consulta libremente al núcleo Gemini (/api/lore).",
+      text: STATIC_PAGES ? STATIC_NOTICE[lang] : "Ejecuta 'help', 'char+ <entidad>' (belentani, judas, san-pedro, duck, thiago) o consulta libremente al núcleo Gemini (/api/lore).",
     },
   ]);
   const [input, setInput] = useState('');
@@ -92,6 +100,10 @@ export const TerminalCharPlus: React.FC<TerminalCharPlusProps> = ({
   };
 
   const queryAiLore = async (prompt: string, mode: 'lore' | 'darvo' | 'tarot' = 'lore') => {
+    if (STATIC_PAGES) {
+      streamResponse(STATIC_NOTICE[lang], 'output');
+      return;
+    }
     setIsQueryingAi(true);
     try {
       const response = await fetch('/api/lore', {
@@ -159,7 +171,7 @@ export const TerminalCharPlus: React.FC<TerminalCharPlusProps> = ({
           '  432|528|639|741      -> Disparar frecuencia Solfeggio pura\n' +
           '  omega                -> Sincronizar las 5 gemas (Ascensión Dorada)\n' +
           '  tarot                -> Tirada local de 3 arcanos Omega\n' +
-          '  ask <pregunta>       -> Consulta libre al núcleo Gemini (/api/lore)\n' +
+          (STATIC_PAGES ? '  ask                 -> IA remota no disponible en esta edición\n' : '  ask <pregunta>       -> Consulta libre al núcleo Gemini (/api/lore)\n') +
           '  clear                -> Limpiar terminal'
       );
       return;
@@ -277,7 +289,8 @@ export const TerminalCharPlus: React.FC<TerminalCharPlusProps> = ({
   };
 
   return (
-    <div className="judas-milky-glass w-full p-5 font-mono text-sm text-zinc-100">
+    <div data-zion-static-pages={STATIC_PAGES ? 'true' : undefined} className="judas-milky-glass w-full p-5 font-mono text-sm text-zinc-100">
+      {STATIC_PAGES && <p role="status" className="mb-3 text-xs text-amber-200">{STATIC_NOTICE[lang]}</p>}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-rose-500/30 pb-2.5 text-xs">
         <div className="flex items-center gap-2 text-rose-400 font-bold tracking-wider">
           <Terminal className="w-4 h-4" />
@@ -300,7 +313,8 @@ export const TerminalCharPlus: React.FC<TerminalCharPlusProps> = ({
                 'darvo'
               )
             }
-            disabled={isStreaming || isQueryingAi}
+            disabled={STATIC_PAGES || isStreaming || isQueryingAi}
+            title={STATIC_PAGES ? STATIC_NOTICE[lang] : undefined}
             className="px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] text-amber-200 transition-colors flex items-center gap-1"
           >
             <Sparkles className="w-3 h-3" />
@@ -336,11 +350,13 @@ export const TerminalCharPlus: React.FC<TerminalCharPlusProps> = ({
         <span className="font-bold text-rose-500 shrink-0">belentani@judas:~$</span>
         <input
           type="text"
+          data-char-command="true"
+          aria-label="CHAR+ command"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={isStreaming || isQueryingAi}
-          placeholder="char+ judas · tracks · 432 · omega · o pregunta al núcleo Gemini"
+          placeholder={STATIC_PAGES ? 'char+ judas · tracks · 432 · omega' : 'char+ judas · tracks · 432 · omega · o pregunta al núcleo Gemini'}
           className="w-full bg-transparent text-zinc-100 placeholder-zinc-600 focus:outline-none text-xs sm:text-sm"
           autoComplete="off"
           spellCheck={false}

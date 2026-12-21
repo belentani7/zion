@@ -106,7 +106,7 @@ export const Navigation: React.FC<NavProps> = ({
             );
           })}
           <a
-            href="/assets/aistudio/omega-artist-original.html"
+            href={`${import.meta.env.BASE_URL}assets/aistudio/omega-artist-original.html`}
             aria-label={universeLabel[lang]}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 border border-amber-400/40 text-amber-300 hover:bg-amber-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300"
           >
