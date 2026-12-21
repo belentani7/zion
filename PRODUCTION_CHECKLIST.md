@@ -6,7 +6,7 @@
 |---|-----------|----------|--------------|-----------|
 | **1** | **Repo & Git** | `origin` remoto → GitHub `belentani7/<repo>` | `git remote -v` | 🔴 Crítico |
 | **2** | **Repo & Git** | Branch `main` protegida (PR required, status checks) | GitHub Branch Protection | 🔴 Crítico |
-| **3** | **Repo & Git** | Commits convencionales (`feat:`, `fix:`, `chore:`, `docs:`) | `git log --oneline` | 🟡 Alto |
+| **3** | **Repo & Git** | Commits convencionales (`feat:`, `fix:`, `chore:`, `docs:`); excepción histórica exacta documentada | `git log --oneline` | 🟡 Alto |
 | **4** | **Repo & Git** | `.gitignore` completo (node_modules, .env, dist, *.log, *.lock) | `cat .gitignore` | 🔴 Crítico |
 | **5** | **Seguridad** | **Cero secretos en repo** (keys, tokens, passwords) | `git log --all --full-history --oneline -- **/.env*` = vacío | 🔴 Crítico |
 | **6** | **Seguridad** | Dependabot / Renovate activado | GitHub Security tab | 🟡 Alto |
@@ -72,3 +72,6 @@ python tools/audit-production-readiness.py --repo <path> --level 2
 ## ✅ Próximo Paso: Aplicar a TODOS
 
 Ejecuta: `python tools/apply-production-checklist.py --all --level 2 --push --deploy`
+### Criterio 3: excepción histórica verificable
+
+El commit `2852b026d0c5a025137407d2650f7fedb438e72c` cambió únicamente `LICENSE` y tiene el asunto `BELENTANI SHIELD: reserve rights in original works for future versions`. Se preserva su identidad histórica sin reescribir Git. El auditor exige que coincidan tanto el SHA completo como el asunto exacto; cualquier otro asunto no convencional continúa fallando. El resultado distingue commits convencionales de la excepción. No modifica la licencia ni desactiva controles de seguridad, build o E2E. Prueba de regresión: `node scripts/audit-production-readiness.mjs --self-test-commit-policy`.

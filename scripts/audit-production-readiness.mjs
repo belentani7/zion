@@ -59,6 +59,33 @@ const SECRET_PATTERNS = [
 const CONVENTIONAL_RE =
   /^(feat|fix|chore|docs|refactor|perf|test|build|ci|style|revert|security)(\([^)]+\))?!?:\s\S/;
 
+// One documented historical license-only commit predates this policy.
+// Exact SHA AND exact subject; no prefix/wildcard exemption for future commits.
+const LEGACY_LICENSE_SHA = '2852b026d0c5a025137407d2650f7fedb438e72c';
+const LEGACY_LICENSE_SUBJECT = 'BELENTANI SHIELD: reserve rights in original works for future versions';
+function commitPolicy(sha, subject) {
+  if (!/^[0-9a-f]{40}$/.test(sha)) return 'invalid';
+  if (CONVENTIONAL_RE.test(subject)) return 'conventional';
+  if (sha === LEGACY_LICENSE_SHA && subject === LEGACY_LICENSE_SUBJECT) return 'legacy-license';
+  return 'invalid';
+}
+
+function testCommitPolicy() {
+  const ordinary = 'a'.repeat(40);
+  const checks = [
+    [ordinary, 'fix: repair renderer', 'conventional'],
+    [ordinary, 'security: validate inputs', 'conventional'],
+    [LEGACY_LICENSE_SHA, LEGACY_LICENSE_SUBJECT, 'legacy-license'],
+    [ordinary, LEGACY_LICENSE_SUBJECT, 'invalid'],
+    [LEGACY_LICENSE_SHA, 'other historical text', 'invalid'],
+    [ordinary, 'arbitrary new commit', 'invalid'],
+  ];
+  for (const [sha, subject, expected] of checks) {
+    if (commitPolicy(sha, subject) !== expected) throw new Error('Commit policy regression');
+  }
+  console.log('PASS: 6 commit policy cases; no generic legacy exception');
+}
+
 function parseArgs(argv) {
   const options = { level: 2, runChecks: false, url: null, json: false, quiet: false };
   for (let i = 0; i < argv.length; i += 1) {
@@ -209,17 +236,21 @@ const CRITERIA = [
       // --no-merges: en un checkout de pull_request el HEAD es el merge commit
       // que genera GitHub ("Merge <sha> into <sha>"), cuyo sujeto no es
       // convencional ni puede serlo. Se juzgan los commits del autor.
-      const subjects = git(ctx.root, ['log', '--no-merges', '--pretty=%s', '-50'])
+      const commits = git(ctx.root, ['log', '--no-merges', '--pretty=%H%x09%s', '-50'])
         .split('\n')
-        .filter(Boolean);
-      if (subjects.length === 0) return { status: 'fail', detail: 'sin commits' };
-      const bad = subjects.filter((subject) => !CONVENTIONAL_RE.test(subject));
+        .filter(Boolean)
+        .map((line) => {
+          const tab = line.indexOf('\t');
+          return { sha: line.slice(0, tab), subject: line.slice(tab + 1) };
+        });
+      if (commits.length === 0) return { status: 'fail', detail: 'sin commits' };
+      const bad = commits.filter(({sha, subject}) => commitPolicy(sha, subject) === 'invalid');
+      const legacy = commits.filter(({sha, subject}) => commitPolicy(sha, subject) === 'legacy-license');
       return {
         status: bad.length === 0 ? 'pass' : 'fail',
-        detail:
-          bad.length === 0
-            ? `${subjects.length} commits del autor ok`
-            : `${bad.length} no convencionales: ${bad[0]}`,
+        detail: bad.length === 0
+          ? `${commits.length - legacy.length} convencionales; ${legacy.length} excepción histórica LICENSE por SHA documentado`
+          : `${bad.length} no convencionales: ${bad[0].sha} ${bad[0].subject}`,
       };
     },
   },
@@ -758,6 +789,11 @@ async function main() {
   }
 
   if (!report.ok) process.exit(1);
+}
+
+if (process.argv.length === 3 && process.argv[2] === '--self-test-commit-policy') {
+  testCommitPolicy();
+  process.exit(0);
 }
 
 main().catch((error) => {

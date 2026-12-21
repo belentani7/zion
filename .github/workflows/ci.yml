@@ -52,6 +52,9 @@ jobs:
       - name: Paridad i18n (pt/es/en/ca)
         run: npm run check:i18n
 
+      - name: Test strict commit convention policy
+        run: node scripts/audit-production-readiness.mjs --self-test-commit-policy
+
       - name: Auditoría de producción (30 criterios)
         run: npm run audit
 
