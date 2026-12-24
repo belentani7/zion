@@ -289,6 +289,29 @@ describe('POST /api/lore — rate limiting', () => {
 });
 
 describe('createRateLimiter — state machine with an injected clock', () => {
+  it.each([NaN, Infinity, -1, 0, 1.5])('uses a bounded default for an invalid max: %s', async (max) => {
+    const { createRateLimiter } = await import('./server');
+    const limiter = createRateLimiter({ windowMs: 1000, max });
+    for (let i = 0; i < 24; i++) expect(limiter('invalid-max', 0).allowed).toBe(true);
+    expect(limiter('invalid-max', 0).allowed).toBe(false);
+  });
+
+  it.each([NaN, Infinity, -1, 0, 1.5])('uses a bounded default for an invalid window: %s', async (windowMs) => {
+    const { createRateLimiter } = await import('./server');
+    const limiter = createRateLimiter({ windowMs, max: 1 });
+    expect(limiter('invalid-window', 0).allowed).toBe(true);
+    expect(limiter('invalid-window', 1).allowed).toBe(false);
+    expect(limiter('invalid-window', 600_000).allowed).toBe(true);
+  });
+
+  it.each(['invalid', 'Infinity', '0', '-1', '1.5'])('does not disable the quota with LORE_RATE_LIMIT=%s', async (value) => {
+    vi.stubEnv('LORE_RATE_LIMIT', value);
+    const { createRateLimiter } = await import('./server');
+    const limiter = createRateLimiter({ windowMs: 1000 });
+    for (let i = 0; i < 24; i++) expect(limiter('invalid-env', 0).allowed).toBe(true);
+    expect(limiter('invalid-env', 0).allowed).toBe(false);
+  });
+
   it('allows exactly max requests per window', async () => {
     const { createRateLimiter } = await import('./server');
     const limiter = createRateLimiter({ windowMs: 1000, max: 3 });

@@ -28,10 +28,15 @@ const MAX_OUTPUT_TOKENS = Number(process.env.GEMINI_MAX_OUTPUT_TOKENS || 400);
 
 /** Rate limit of /api/lore per client (fixed window). */
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = Number(process.env.LORE_RATE_LIMIT || 24);
+const RATE_LIMIT_MAX_REQUESTS = 24;
+
+// Invalid configuration must not silently disable the quota.
+function positiveInteger(value: number, fallback: number): number {
+  return Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
 
 function rateLimitMax(): number {
-  return Number(process.env.LORE_RATE_LIMIT || RATE_LIMIT_MAX_REQUESTS);
+  return positiveInteger(Number(process.env.LORE_RATE_LIMIT || RATE_LIMIT_MAX_REQUESTS), RATE_LIMIT_MAX_REQUESTS);
 }
 
 const MAX_QUERY_CHARS = 600;
@@ -91,8 +96,8 @@ export function createRateLimiter(options: {
   windowMs?: number;
   max?: number;
 } = {}): (key: string, now?: number) => { allowed: boolean; remaining: number; retryAfterSec: number } {
-  const windowMs = options.windowMs ?? RATE_LIMIT_WINDOW_MS;
-  const max = options.max ?? RATE_LIMIT_MAX_REQUESTS;
+  const windowMs = positiveInteger(options.windowMs ?? RATE_LIMIT_WINDOW_MS, RATE_LIMIT_WINDOW_MS);
+  const max = positiveInteger(options.max ?? rateLimitMax(), RATE_LIMIT_MAX_REQUESTS);
   const buckets = new Map<string, Bucket>();
 
   return (key: string, now: number = Date.now()) => {
