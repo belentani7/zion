@@ -205,3 +205,6 @@ Desktop.ini
 desktop.ini
 *.pyo
 htmlcov/
+
+# Personal development artifacts (not product files)
+/.vscode/
