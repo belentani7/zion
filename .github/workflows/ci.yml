@@ -329,4 +329,4 @@ jobs:
           test "$(gh api repos/${{ github.repository }}/branches/main --jq .commit.sha)" = "$GITHUB_SHA"
           test "$(gh api repos/${{ github.repository }}/pages --jq .build_type)" = workflow
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
