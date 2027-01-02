@@ -55,7 +55,7 @@ jobs:
           fi
           SHIELD_BASELINE_URL=http://127.0.0.1:4173/ node scripts/shield-capture-report.mjs "$capture_dir/default.html" "$capture_dir/scripts-retained.html"
       - name: Store metrics only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shield-capture-report
           path: shield-capture-report.json
